@@ -1,0 +1,90 @@
+<%- include('_top') %>
+
+<form class="editor" action="/admin/posts/save" method="post" id="postForm">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <input type="hidden" name="id" value="<%= post.id %>">
+
+  <div class="editor__main">
+    <section class="panel editor__panel">
+      <input class="editor__title" type="text" name="title" value="<%= post.title %>" placeholder="文章标题" maxlength="80" required autofocus>
+
+      <label class="field">
+        <span>摘要 <em>选填，留空会自动截取正文</em></span>
+        <input type="text" name="summary" value="<%= post.summary %>" maxlength="200" placeholder="一句话介绍这篇文章">
+      </label>
+
+      <div class="editor__toolbar">
+        <button type="button" data-md="h2">H2</button>
+        <button type="button" data-md="bold"><b>B</b></button>
+        <button type="button" data-md="italic"><i>I</i></button>
+        <button type="button" data-md="quote">引用</button>
+        <button type="button" data-md="list">列表</button>
+        <button type="button" data-md="code">代码</button>
+        <button type="button" data-md="link">链接</button>
+        <button type="button" data-md="image">图片</button>
+        <span class="editor__toolbar-spacer"></span>
+        <button type="button" class="is-ghost" id="previewToggle">预览</button>
+      </div>
+
+      <textarea class="editor__textarea" name="content" id="editorContent" rows="22" placeholder="用 Markdown 写正文，支持标题、列表、引用、代码块……" required><%= post.content %></textarea>
+
+      <div class="editor__preview prose" id="editorPreview" hidden></div>
+    </section>
+  </div>
+
+  <aside class="editor__side">
+    <section class="panel editor__panel">
+      <h3 class="panel__title">发布</h3>
+
+      <div class="field">
+        <span>状态</span>
+        <div class="seg seg--sm" id="statusSeg">
+          <button type="button" data-status="published" class="<%= post.status === 'published' ? 'is-active' : '' %>">发布</button>
+          <button type="button" data-status="draft" class="<%= post.status !== 'published' ? 'is-active' : '' %>">草稿</button>
+        </div>
+        <input type="hidden" name="status" id="statusInput" value="<%= post.status || 'published' %>">
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" name="pinned" <%= post.pinned ? 'checked' : '' %>>
+        <span>置顶到首页</span>
+      </label>
+
+      <div class="form-actions form-actions--sticky">
+        <button class="btn btn-primary btn-block" type="submit">保存文章</button>
+      </div>
+    </section>
+
+    <section class="panel editor__panel">
+      <h3 class="panel__title">链接与标签</h3>
+
+      <label class="field">
+        <span>网址别名 <em>留空自动生成</em></span>
+        <input type="text" name="slug" value="<%= post.slug %>" placeholder="hello-world">
+      </label>
+
+      <label class="field">
+        <span>标签 <em>用空格或逗号分隔</em></span>
+        <input type="text" name="tags" value="<%= (post.tags || []).join(' ') %>" placeholder="随笔 生活">
+      </label>
+    </section>
+
+    <section class="panel editor__panel">
+      <h3 class="panel__title">封面图</h3>
+      <input type="hidden" name="cover" id="coverInput" value="<%= post.cover || '' %>">
+      <div class="cover-preview <%= post.cover ? 'has-image' : '' %>" id="coverPreview">
+        <% if (post.cover) { %><img src="<%= post.cover %>" alt=""><% } else { %><span>留空会显示渐变封面</span><% } %>
+      </div>
+      <div class="upload-row">
+        <label class="btn btn-ghost btn-sm upload-btn">
+          上传封面
+          <input type="file" accept="image/*" id="coverFile" hidden>
+        </label>
+        <button class="btn btn-ghost btn-sm" type="button" id="coverClear">清除</button>
+      </div>
+      <p class="hint">建议 16:9，3MB 以内。</p>
+    </section>
+  </aside>
+</form>
+
+<%- include('_bottom') %>

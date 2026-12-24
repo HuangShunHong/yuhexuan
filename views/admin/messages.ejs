@@ -1,0 +1,36 @@
+<%- include('_top') %>
+
+<section class="panel">
+  <div class="panel__head">
+    <h2>留言板 <span class="muted"><%= messages.length %></span></h2>
+    <p class="hint">最新 200 条</p>
+  </div>
+
+  <ul class="admin-list">
+    <% messages.forEach(function (message) { %>
+      <li class="admin-list__item">
+        <span class="avatar avatar-sm avatar-fallback"><%= (message.name || '客').slice(0, 1) %></span>
+        <div class="admin-list__body">
+          <div class="admin-list__head">
+            <strong><%= message.name %></strong>
+            <% if (message.anonymous) { %><span class="badge">匿名</span><% } %>
+            <span class="badge <%= message.visibility === 'admin' ? 'badge--warn' : 'badge--ok' %>">
+              <%= message.visibility === 'admin' ? '仅管理员' : '公开' %>
+            </span>
+            <time><%= h.fmtDateTime(message.createdAt) %></time>
+          </div>
+          <p><%= message.content %></p>
+        </div>
+        <form action="/admin/messages/<%= message.id %>/delete" method="post" class="inline-form" data-confirm="删除这条留言？">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn btn-danger btn-xs" type="submit">删除</button>
+        </form>
+      </li>
+    <% }) %>
+    <% if (!messages.length) { %>
+      <li class="empty-state empty-state--sm"><p>留言板还是空的。</p></li>
+    <% } %>
+  </ul>
+</section>
+
+<%- include('_bottom') %>

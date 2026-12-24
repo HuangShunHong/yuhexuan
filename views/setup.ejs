@@ -1,0 +1,64 @@
+<%- include('partials/head', { bodyClass: 'auth-page' }) %>
+
+<main class="auth">
+  <section class="auth__art">
+    <img class="auth__art-bg" src="/img/hero.jpg" alt="">
+    <div class="auth__art-veil"></div>
+    <div class="auth__art-content">
+      <a class="brand brand--light" href="/">
+        <img class="brand-mark" src="/img/logo.svg" alt="" width="38" height="38">
+        <span class="brand-text"><strong><%= site.siteName %></strong><small>YUXUAN</small></span>
+      </a>
+      <blockquote>
+        “第一步，<br>给这个角落起个名字。”
+      </blockquote>
+      <p>初始化只需要做一次</p>
+    </div>
+  </section>
+
+  <section class="auth__panel">
+    <div class="auth__card">
+      <h1>初始化站点</h1>
+      <p class="auth__sub">这是第一次启动，先创建站长账号。之后所有设置都可以在后台修改。</p>
+
+      <%- include('partials/flash') %>
+
+      <form class="form" action="/setup" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+        <label class="field">
+          <span>站点名称</span>
+          <input type="text" name="siteName" maxlength="20" value="<%= siteName %>" required>
+        </label>
+
+        <label class="field">
+          <span>你的昵称</span>
+          <input type="text" name="displayName" maxlength="24" value="雨弦" required>
+        </label>
+
+        <label class="field">
+          <span>管理员用户名</span>
+          <input type="text" name="username" autocomplete="username" required placeholder="用于登录，2-20 位">
+        </label>
+
+        <label class="field">
+          <span>密码</span>
+          <input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="至少 8 位，请记好">
+        </label>
+
+        <label class="field">
+          <span>确认密码</span>
+          <input type="password" name="confirm" autocomplete="new-password" required minlength="8" placeholder="再输入一次">
+        </label>
+
+        <button class="btn btn-primary btn-block" type="submit">创建并进入后台</button>
+      </form>
+
+      <p class="auth__note">初始化时会自动写入几篇示例文章、默认记账分类，之后可以随意删除。</p>
+    </div>
+  </section>
+</main>
+
+<script src="/js/app.js?v=1.0.0" defer></script>
+</body>
+</html>

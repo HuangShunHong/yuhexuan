@@ -1,0 +1,79 @@
+<%- include('partials/head', { bodyClass: 'auth-page' }) %>
+
+<main class="auth">
+  <section class="auth__art">
+    <img class="auth__art-bg" src="/img/hero.jpg" alt="">
+    <div class="auth__art-veil"></div>
+    <div class="auth__art-content">
+      <a class="brand brand--light" href="/">
+        <img class="brand-mark" src="/img/logo.svg" alt="" width="38" height="38">
+        <span class="brand-text"><strong><%= site.siteName %></strong><small>YUXUAN</small></span>
+      </a>
+      <blockquote>
+        “愿我们都能在忙碌里，<br>留一点轻。”
+      </blockquote>
+      <p>注册后拥有自己的小账本</p>
+    </div>
+  </section>
+
+  <section class="auth__panel">
+    <div class="auth__card">
+      <a class="auth__home" href="/">← 回到首页</a>
+      <h1>创建账号</h1>
+      <p class="auth__sub">只需要一分钟，之后账本、留言都能用。</p>
+
+      <%- include('partials/flash') %>
+
+      <form class="form" action="/register" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="next" value="<%= next %>">
+
+        <label class="field">
+          <span>用户名</span>
+          <input type="text" name="username" autocomplete="username" required minlength="2" maxlength="20" pattern="[A-Za-z0-9_\u4e00-\u9fa5]{2,20}" title="2-20 位中英文、数字或下划线" placeholder="2-20 位，中英文/数字/下划线">
+        </label>
+
+        <label class="field">
+          <span>昵称 <em>选填</em></span>
+          <input type="text" name="displayName" maxlength="24" placeholder="想让别人怎么称呼你">
+        </label>
+
+        <label class="field">
+          <span>密码</span>
+          <input type="password" name="password" autocomplete="new-password" required minlength="8" placeholder="至少 8 位">
+        </label>
+
+        <label class="field">
+          <span>确认密码</span>
+          <input type="password" name="confirm" autocomplete="new-password" required minlength="8" placeholder="再输入一次">
+        </label>
+
+        <p class="form-error" data-register-error hidden role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit">注册并进入</button>
+      </form>
+
+      <p class="auth__switch">已经有账号了？<a href="/login">去登录</a></p>
+    </div>
+  </section>
+</main>
+
+<script>
+  var registerForm = document.querySelector('.auth__card form');
+  registerForm.elements.confirm.addEventListener('input', function () {
+    this.setCustomValidity(this.value === registerForm.elements.password.value ? '' : '两次输入的密码不一致');
+  });
+  registerForm.elements.password.addEventListener('input', function () {
+    registerForm.elements.confirm.setCustomValidity('');
+  });
+  registerForm.addEventListener('submit', function (event) {
+    var error = this.querySelector('[data-register-error]');
+    if (!this.checkValidity()) {
+      event.preventDefault();
+      this.reportValidity();
+      if (error) { error.textContent = '请检查用户名和密码格式，并确认两次密码一致。'; error.hidden = false; }
+    }
+  });
+</script>
+<script src="/js/app.js?v=1.0.0" defer></script>
+</body>
+</html>

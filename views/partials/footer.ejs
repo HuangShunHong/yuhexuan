@@ -1,0 +1,66 @@
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="/">
+        <img class="brand-mark" src="/img/logo.svg" alt="" width="36" height="36">
+        <span class="brand-text"><strong><%= site.siteName %></strong><small>自留地</small></span>
+      </a>
+      <p><%= site.footerNote %></p>
+    </div>
+
+    <div class="footer-col">
+      <h4>逛逛</h4>
+      <a href="/posts">全部文章</a>
+      <a href="/archive">归档</a>
+      <a href="/tags">标签</a>
+      <a href="/guestbook">留言板</a>
+      <a href="/xiaoyu">小雨</a>
+      <a href="/ruankao">软考监控</a>
+    </div>
+
+    <div class="footer-col">
+      <h4>订阅</h4>
+      <a href="/subscribe">RSS 订阅</a>
+      <a href="/sitemap">站点地图</a>
+      <% if (site.github) { %><a href="<%= site.github %>" target="_blank" rel="noopener">GitHub</a><% } %>
+      <% if (site.email) { %><a href="mailto:<%= site.email %>">写邮件</a><% } %>
+    </div>
+
+    <div class="footer-col">
+      <h4>关于</h4>
+      <a href="/about">关于我</a>
+      <a href="/ledger">生活账本</a>
+      <% if (user && user.role === 'admin') { %><a href="/admin">管理后台</a><% } %>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© <%= site.since || '2026' %>–<%= year %> <%= site.siteName %></span>
+    <% if (site.icp) { %>
+      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener"><%= site.icp %></a>
+    <% } %>
+    <% if (site.police) { %>
+      <a class="footer-police" href="https://beian.mps.gov.cn/#/query/webSearch?code=<%= site.policeCode || '' %>" target="_blank" rel="noopener"><img src="/img/gongan.png" alt="" width="16" height="16"><%= site.police %></a>
+    <% } %>
+    <a href="https://www.12377.cn/" target="_blank" rel="noopener">违法和不良信息举报</a>
+    <span class="footer-made">手写于自家服务器 · 不追踪、无广告</span>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 14 6-6 6 6"/></svg>
+</button>
+
+<script src="/js/vendor/qrcode.js?v=1.0.0" defer></script>
+<script src="/js/app.js?v=1.7.0" defer></script>
+<% if (typeof pageScript !== 'undefined' && pageScript) { %>
+  <script src="<%= pageScript %>?v=2.4.0" defer></script>
+<% } %>
+<% if (typeof pageScripts !== 'undefined' && pageScripts) { %>
+  <% (Array.isArray(pageScripts) ? pageScripts : [pageScripts]).forEach(function (src) { %>
+    <script src="<%= src %>" defer></script>
+  <% }) %>
+<% } %>
+</body>
+</html>
+

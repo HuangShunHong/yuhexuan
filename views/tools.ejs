@@ -1,0 +1,317 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page" data-tools-user-id="<%= user ? user.id : 'guest' %>">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">TOOLBOX</p>
+      <h1>小工具合集</h1>
+      <p class="page-head__sub">五个顺手的小工具：算一算、计个时、记两笔、记个账、修张图。打开即用，不用等接口，也不用注册第三方服务。</p>
+    </header>
+
+    <div class="tools-note">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span>计算器 / 计时器 / 记事本 / 记账本纯本地运行；图片修复会上传服务器处理，处理完即删除，重要内容请自行备份</span>
+    </div>
+
+    <% if (!canUse) { %>
+      <div class="callout tools-gate">
+        <p><strong>登录后即可使用这些工具。</strong> 游客可以先看看有哪些工具，动手算一算、记一笔需要 <a href="/login">登录</a><% if (site.allowRegister) { %>，还没有账号可以 <a href="/register">注册一个</a><% } %>。</p>
+      </div>
+    <% } %>
+
+    <section class="tools-grid" id="toolsGrid" aria-label="工具列表">
+      <article class="tool-card" data-tool="calc" tabindex="0" role="button" aria-label="打开计算器">
+        <div class="tool-card__top">
+          <span class="tool-card__icon tool-card__icon--calc">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11.5h2M14 11.5h2M8 15.5h2M14 15.5h2M8 19h2M14 19h2"/></svg>
+          </span>
+          <span class="tool-card__tag">算得清</span>
+        </div>
+        <h2>计算器</h2>
+        <p>基础四则运算、汇率换算、百分比计算，常用的几种一次给齐。</p>
+        <div class="tool-card__foot">
+          <% if (canUse) { %>
+            <button class="tool-card__open" type="button">打开工具 <span aria-hidden="true">→</span></button>
+          <% } else { %>
+            <a class="tool-card__open tool-card__open--locked" href="/login">登录后使用 <span aria-hidden="true">→</span></a>
+          <% } %>
+        </div>
+      </article>
+
+      <article class="tool-card" data-tool="timer" tabindex="0" role="button" aria-label="打开计时器">
+        <div class="tool-card__top">
+          <span class="tool-card__icon tool-card__icon--timer">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5 16 10M12 5.5V3M9.5 3h5M19 7l1.6-1.6"/></svg>
+          </span>
+          <span class="tool-card__tag">掐个点</span>
+        </div>
+        <h2>计时器</h2>
+        <p>秒表支持计次与单圈对比，倒计时可自定义时长，到点有提示音。</p>
+        <div class="tool-card__foot">
+          <% if (canUse) { %>
+            <button class="tool-card__open" type="button">打开工具 <span aria-hidden="true">→</span></button>
+          <% } else { %>
+            <a class="tool-card__open tool-card__open--locked" href="/login">登录后使用 <span aria-hidden="true">→</span></a>
+          <% } %>
+        </div>
+      </article>
+
+      <article class="tool-card" data-tool="notes" tabindex="0" role="button" aria-label="打开记事本">
+        <div class="tool-card__top">
+          <span class="tool-card__icon tool-card__icon--notes">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h14v17H5z"/><path d="M9 3.5v17M12 8.5h5M12 12.5h5M12 16.5h3"/></svg>
+          </span>
+          <span class="tool-card__tag">随手记</span>
+        </div>
+        <h2>记事本</h2>
+        <p>新建、编辑、删除、搜索，输入即自动保存，笔记只留在这台设备。</p>
+        <div class="tool-card__foot">
+          <% if (canUse) { %>
+            <button class="tool-card__open" type="button">打开工具 <span aria-hidden="true">→</span></button>
+          <% } else { %>
+            <a class="tool-card__open tool-card__open--locked" href="/login">登录后使用 <span aria-hidden="true">→</span></a>
+          <% } %>
+        </div>
+      </article>
+
+      <article class="tool-card" data-tool="ledger" tabindex="0" role="button" aria-label="打开记账本">
+        <div class="tool-card__top">
+          <span class="tool-card__icon tool-card__icon--ledger">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7.5 14.5h4"/></svg>
+          </span>
+          <span class="tool-card__tag">记一笔</span>
+        </div>
+        <h2>记账本</h2>
+        <p>收支录入、按月筛选、自动汇总收入支出与分类占比，可导出 CSV。</p>
+        <div class="tool-card__foot">
+          <% if (canUse) { %>
+            <button class="tool-card__open" type="button">打开工具 <span aria-hidden="true">→</span></button>
+          <% } else { %>
+            <a class="tool-card__open tool-card__open--locked" href="/login">登录后使用 <span aria-hidden="true">→</span></a>
+          <% } %>
+        </div>
+      </article>
+
+      <article class="tool-card" aria-label="打开图片修复">
+        <div class="tool-card__top">
+          <span class="tool-card__icon tool-card__icon--image">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4 3 2.5 2.5-2 4 3.5"/></svg>
+          </span>
+          <span class="tool-card__tag">修一修</span>
+        </div>
+        <h2>图片修复 · 去水印</h2>
+        <p>涂掉图片里的水印或杂物，可选 2× 高清增强。仅处理自己拥有版权或已获授权的图片。</p>
+        <div class="tool-card__foot">
+          <% if (canUse) { %>
+            <a class="tool-card__open" href="/tools/watermark">打开工具 <span aria-hidden="true">→</span></a>
+          <% } else { %>
+            <a class="tool-card__open tool-card__open--locked" href="/login?next=%2Ftools%2Fwatermark">登录后使用 <span aria-hidden="true">→</span></a>
+          <% } %>
+        </div>
+      </article>
+    </section>
+
+    <% if (canUse) { %>
+    <section class="tool-workspace" id="toolWorkspace" hidden aria-label="工具面板">
+      <div class="tool-workspace__bar">
+        <button type="button" class="btn btn-ghost btn-sm" id="toolBack">← 返回工具列表</button>
+        <strong class="tool-workspace__title" id="toolTitle">计算器</strong>
+        <span class="tool-workspace__hint">本地保存 · 不上传服务器</span>
+      </div>
+
+      <!-- ------------------------------ 计算器 ------------------------------ -->
+      <div class="tool-panel" id="panel-calc" hidden>
+        <div class="seg seg--big" data-seg="calc">
+          <button type="button" class="is-active" data-seg-val="basic">基础计算</button>
+          <button type="button" data-seg-val="fx">汇率换算</button>
+          <button type="button" data-seg-val="pct">百分比</button>
+        </div>
+
+        <div class="calc-view" data-calc-view="basic">
+          <div class="calc">
+            <div class="calc__screen">
+              <span class="calc__expr" id="calcExpr">0</span>
+              <span class="calc__result" id="calcResult"></span>
+            </div>
+            <div class="calc__keys" id="calcKeys">
+              <button type="button" class="calc__key calc__key--fn" data-key="C">C</button>
+              <button type="button" class="calc__key calc__key--fn" data-key="(">(</button>
+              <button type="button" class="calc__key calc__key--fn" data-key=")">)</button>
+              <button type="button" class="calc__key calc__key--fn" data-key="back">⌫</button>
+              <button type="button" class="calc__key" data-key="7">7</button>
+              <button type="button" class="calc__key" data-key="8">8</button>
+              <button type="button" class="calc__key" data-key="9">9</button>
+              <button type="button" class="calc__key calc__key--op" data-key="/">÷</button>
+              <button type="button" class="calc__key" data-key="4">4</button>
+              <button type="button" class="calc__key" data-key="5">5</button>
+              <button type="button" class="calc__key" data-key="6">6</button>
+              <button type="button" class="calc__key calc__key--op" data-key="*">×</button>
+              <button type="button" class="calc__key" data-key="1">1</button>
+              <button type="button" class="calc__key" data-key="2">2</button>
+              <button type="button" class="calc__key" data-key="3">3</button>
+              <button type="button" class="calc__key calc__key--op" data-key="-">−</button>
+              <button type="button" class="calc__key" data-key="%">%</button>
+              <button type="button" class="calc__key" data-key="0">0</button>
+              <button type="button" class="calc__key" data-key=".">.</button>
+              <button type="button" class="calc__key calc__key--op" data-key="+">+</button>
+              <button type="button" class="calc__key calc__key--eq" data-key="=">=</button>
+            </div>
+          </div>
+          <p class="tool-note">支持 + − × ÷ 与括号，<code>%</code> 表示百分号（如 <code>200*15%</code>）。也可直接用键盘输入，Enter 出结果，Esc 清空。</p>
+        </div>
+
+        <div class="calc-view" data-calc-view="fx" hidden>
+          <div class="fx-grid">
+            <label class="field"><span>金额</span><input type="number" id="fxAmount" value="100" step="any" min="0"></label>
+            <label class="field"><span>从</span><select id="fxFrom"></select></label>
+            <button type="button" class="fx-swap" id="fxSwap" aria-label="交换币种">⇄</button>
+            <label class="field"><span>到</span><select id="fxTo"></select></label>
+          </div>
+          <div class="fx-result" id="fxResult">—</div>
+          <div class="fx-rate-line" id="fxRateLine"></div>
+          <details class="fx-edit">
+            <summary>调整参考汇率</summary>
+            <p class="tool-note">下列为 1 单位货币折合人民币的参考值，仅供估算、非实时行情。可自行修改并保存在本机。</p>
+            <div class="fx-rate-list" id="fxRateList"></div>
+            <div class="form-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="fxSaveRates">保存汇率</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="fxResetRates">恢复默认</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="calc-view" data-calc-view="pct" hidden>
+          <div class="pct-list">
+            <div class="pct-row">
+              <div class="pct-row__q"><input type="number" id="p1a" value="200" step="any"> 的 <input type="number" id="p1b" value="15" step="any"> % 是</div>
+              <strong class="pct-row__out" id="p1out">—</strong>
+            </div>
+            <div class="pct-row">
+              <div class="pct-row__q"><input type="number" id="p2a" value="30" step="any"> 占 <input type="number" id="p2b" value="150" step="any"> 的百分之几</div>
+              <strong class="pct-row__out" id="p2out">—</strong>
+            </div>
+            <div class="pct-row">
+              <div class="pct-row__q"><input type="number" id="p3a" value="100" step="any"> <select id="p3op" class="select select--sm"><option value="up">增加</option><option value="down">减少</option></select> <input type="number" id="p3b" value="20" step="any"> % 后是</div>
+              <strong class="pct-row__out" id="p3out">—</strong>
+            </div>
+            <div class="pct-row">
+              <div class="pct-row__q">从 <input type="number" id="p4a" value="80" step="any"> 变到 <input type="number" id="p4b" value="100" step="any">，变化了</div>
+              <strong class="pct-row__out" id="p4out">—</strong>
+            </div>
+          </div>
+          <p class="tool-note">输入任意数字即时出结果；分母为 0 时会提示无法计算。</p>
+        </div>
+      </div>
+
+      <!-- ------------------------------ 计时器 ------------------------------ -->
+      <div class="tool-panel" id="panel-timer" hidden>
+        <div class="seg seg--big" data-seg="timer">
+          <button type="button" class="is-active" data-seg-val="stopwatch">秒表</button>
+          <button type="button" data-seg-val="countdown">倒计时</button>
+        </div>
+
+        <div class="timer-view" data-timer-view="stopwatch">
+          <div class="timer-display" id="swDisplay">00:00:00.00</div>
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" id="swStart">开始</button>
+            <button type="button" class="btn btn-ghost" id="swLap" disabled>计次</button>
+            <button type="button" class="btn btn-ghost" id="swReset">复位</button>
+          </div>
+          <div class="lap-box" id="lapBox" hidden>
+            <div class="lap-box__head"><span>#</span><span>单圈</span><span>累计</span></div>
+            <ol class="lap-list" id="lapList"></ol>
+          </div>
+        </div>
+
+        <div class="timer-view" data-timer-view="countdown" hidden>
+          <div class="cd-presets" id="cdPresets">
+            <button type="button" data-min="1">1 分钟</button>
+            <button type="button" data-min="5">5 分钟</button>
+            <button type="button" data-min="10">10 分钟</button>
+            <button type="button" data-min="25">25 分钟</button>
+            <button type="button" data-min="45">45 分钟</button>
+          </div>
+          <div class="cd-inputs">
+            <label class="field"><span>时</span><input type="number" id="cdH" min="0" max="99" value="0"></label>
+            <label class="field"><span>分</span><input type="number" id="cdM" min="0" max="59" value="5"></label>
+            <label class="field"><span>秒</span><input type="number" id="cdS" min="0" max="59" value="0"></label>
+          </div>
+          <div class="timer-display" id="cdDisplay">00:05:00</div>
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" id="cdStart">开始</button>
+            <button type="button" class="btn btn-ghost" id="cdPause" disabled>暂停</button>
+            <button type="button" class="btn btn-ghost" id="cdReset">重置</button>
+          </div>
+          <p class="timer-status" id="cdStatus" role="status"></p>
+        </div>
+      </div>
+
+      <!-- ------------------------------ 记事本 ------------------------------ -->
+      <div class="tool-panel" id="panel-notes" hidden>
+        <div class="notes-layout">
+          <aside class="notes-side">
+            <div class="notes-side__head">
+              <input type="search" id="noteSearch" placeholder="搜索笔记…" aria-label="搜索笔记">
+              <button type="button" class="btn btn-primary btn-sm" id="noteNew">+ 新建</button>
+            </div>
+            <ul class="notes-list" id="notesList"></ul>
+            <p class="notes-empty" id="notesEmpty">还没有笔记，点「+ 新建」写第一条。</p>
+          </aside>
+          <div class="notes-editor">
+            <input type="text" class="notes-title" id="noteTitle" placeholder="标题" maxlength="80" disabled>
+            <textarea class="notes-body" id="noteBody" placeholder="写点什么…" disabled></textarea>
+            <div class="notes-editor__foot">
+              <span id="noteMeta">未选择笔记</span>
+              <div class="notes-editor__actions">
+                <button type="button" class="btn btn-danger btn-sm" id="noteDelete" disabled>删除</button>
+                <button type="button" class="btn btn-primary btn-sm" id="noteSave" disabled>保存</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ------------------------------ 记账本 ------------------------------ -->
+      <div class="tool-panel" id="panel-ledger" hidden>
+        <div class="ledger-form">
+          <div class="seg seg--sm" data-seg="ledgerType">
+            <button type="button" class="is-active" data-type="expense">支出</button>
+            <button type="button" data-type="income">收入</button>
+          </div>
+          <label class="field"><span>金额</span><input type="number" id="lgAmount" placeholder="0.00" step="0.01" min="0"></label>
+          <label class="field"><span>分类</span><select id="lgCategory"></select></label>
+          <label class="field"><span>日期</span><input type="date" id="lgDate"></label>
+          <label class="field"><span>备注</span><input type="text" id="lgNote" placeholder="选填" maxlength="60"></label>
+          <button type="button" class="btn btn-primary" id="lgAdd">记一笔</button>
+        </div>
+        <p class="ledger-tip" id="lgTip" role="status"></p>
+
+        <div class="stat-grid ledger-stats">
+          <div class="stat-card stat-card--income"><span class="stat-card__label">收入</span><strong class="stat-card__value" id="lgIncome">¥0.00</strong><span class="stat-card__meta" id="lgIncomeMeta">0 笔</span></div>
+          <div class="stat-card stat-card--expense"><span class="stat-card__label">支出</span><strong class="stat-card__value" id="lgExpense">¥0.00</strong><span class="stat-card__meta" id="lgExpenseMeta">0 笔</span></div>
+          <div class="stat-card stat-card--balance"><span class="stat-card__label">结余</span><strong class="stat-card__value" id="lgBalance">¥0.00</strong><span class="stat-card__meta" id="lgBalanceMeta">收入 − 支出</span></div>
+        </div>
+
+        <div class="ledger-cols">
+          <section class="ledger-cats">
+            <h3>支出分类</h3>
+            <div id="lgCatStats"></div>
+          </section>
+          <section class="ledger-records">
+            <div class="ledger-records__head">
+              <h3>明细</h3>
+              <select id="lgMonth" class="select select--sm" aria-label="按月份筛选"></select>
+              <button type="button" class="btn btn-ghost btn-sm" id="lgExport">导出 CSV</button>
+            </div>
+            <ul class="lg-list" id="lgList"></ul>
+            <p class="notes-empty" id="lgEmpty">这个月还没有记录，上面记一笔试试。</p>
+          </section>
+        </div>
+      </div>
+    </section>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

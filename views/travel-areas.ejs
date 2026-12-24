@@ -1,0 +1,56 @@
+﻿<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page area-page">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">ADMINISTRATIVE DIVISIONS</p>
+      <h1>行政区划</h1>
+      <p class="page-head__sub">
+        省 / 市 / 县 / 镇 四级，逐级选择；下方显示该区域收录的 A 级景区。
+        <span id="areaStats" class="area-stats"></span>
+      </p>
+      <nav class="planner-nav" aria-label="旅行板块导航">
+        <a href="/travel">路线与交通规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/planner">景点行程规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/map">旅行地图</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/areas" class="is-current">行政区划</a>
+      </nav>
+    </header>
+
+    <section class="panel area-panel">
+      <div class="area-selects">
+        <label class="field">
+          <span>省 / 直辖市 / 自治区</span>
+          <select id="areaProvince" class="select"><option value="">请选择省份</option></select>
+        </label>
+        <label class="field">
+          <span>市 / 地区</span>
+          <select id="areaCity" class="select"><option value="">请选择城市</option></select>
+        </label>
+        <label class="field">
+          <span>县 / 区</span>
+          <select id="areaCounty" class="select"><option value="">请选择区县</option></select>
+        </label>
+        <label class="field">
+          <span>镇 / 街道</span>
+          <select id="areaTown" class="select"><option value="">请选择乡镇</option></select>
+        </label>
+      </div>
+
+      <div class="area-summary" id="areaSummary">正在加载行政区划数据…</div>
+      <div class="area-actions" id="areaActions"></div>
+      <ul class="area-spots" id="areaSpots"></ul>
+    </section>
+
+    <p class="map-note">
+      行政区划：AreaCity（34 省 / 392 市 / 3209 县 / 39187 镇）· 景区：公开 A 级景区整理（5A / 4A / 3A）· 乡镇暂不单独收录景区，会回退到所属区县显示。
+    </p>
+  </div>
+</main>
+
+<%- include('partials/footer', { pageScripts: ['/js/travel-areas.js?v=2.0.0'] }) %>
+

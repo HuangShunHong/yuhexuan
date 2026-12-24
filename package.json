@@ -1,0 +1,23 @@
+{
+  "name": "yuhexuan-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "雨弦轻站 — 个人博客与生活账本",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node scripts/check-site.js",
+    "check": "node scripts/check-site.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "markdown-it": "^14.1.0",
+    "nodemailer": "^10.6.6"
+  }
+}

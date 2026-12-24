@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page error-page">
+  <div class="container">
+    <p class="error-page__code"><%= code %></p>
+    <h1><%= title %></h1>
+    <p class="error-page__message"><%= message %></p>
+    <div class="error-page__actions">
+      <a class="btn btn-primary" href="/">回到首页</a>
+      <a class="btn btn-ghost" href="/posts">随便看看</a>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

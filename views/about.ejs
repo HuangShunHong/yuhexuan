@@ -1,0 +1,78 @@
+<%- include('partials/head', { bodyClass: 'page-home page-about', pageStyles: '/css/home.css?v=1.2.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <div class="hv3-eyebrow"><span class="hv3-eyebrow__tag">关于</span><span class="hv3-eyebrow__line" aria-hidden="true"></span><span>一个人维护的小站</span></div>
+      <h1>关于我</h1>
+    </header>
+
+    <div class="about-card">
+      <img class="avatar avatar-lg" src="/img/avatar.png" alt="<%= site.siteName %>的头像">
+      <div>
+        <h2><%= site.siteName %></h2>
+        <p><%= site.description %></p>
+        <div class="about-card__meta">
+          <% if (site.location) { %><span><%= site.location %></span><% } %>
+          <% if (site.occupation) { %><span><%= site.occupation %></span><% } %>
+          <span>始于 <%= site.since %></span>
+        </div>
+        <% if (site.statusText) { %><p class="about-status">“<%= site.statusText %>”</p><% } %>
+        <div class="about-card__links">
+          <% if (site.email) { %><a class="btn btn-ghost btn-sm" href="mailto:<%= site.email %>">发邮件</a><% } %>
+          <% if (site.github) { %><a class="btn btn-ghost btn-sm" href="<%= site.github %>" target="_blank" rel="noopener">GitHub</a><% } %>
+          <a class="btn btn-ghost btn-sm" href="/guestbook">留言</a>
+          <a class="btn btn-ghost btn-sm" href="/rss.xml">订阅 RSS</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-stats">
+      <div><strong><%= h.num(stats.posts) %></strong><span>篇文章</span></div>
+      <div><strong><%= (stats.words / 1000).toFixed(1) %>k</strong><span>累计字数</span></div>
+      <div><strong><%= h.num(stats.tags) %></strong><span>个标签</span></div>
+      <div><strong><%= h.num(stats.comments) %></strong><span>条评论</span></div>
+    </div>
+
+    <% if (skills.length) { %>
+      <section class="panel about-panel">
+        <div class="panel__head"><h2>在折腾的事</h2></div>
+        <div class="tag-row">
+          <% skills.forEach(function (skill) { %>
+            <a class="chip" href="/posts?q=<%= encodeURIComponent(skill) %>"><%= skill %></a>
+          <% }) %>
+        </div>
+      </section>
+    <% } %>
+
+    <article class="prose prose--page">
+      <%- html %>
+    </article>
+
+    <% if (links.length) { %>
+      <section class="panel about-panel">
+        <div class="panel__head"><h2>朋友们的站点</h2></div>
+        <ul class="friend-links">
+          <% links.forEach(function (link) { %>
+            <li>
+              <a href="<%= link.url %>" target="_blank" rel="noopener nofollow">
+                <span class="friend-links__dot"></span>
+                <%= link.name %>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </a>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    <% } %>
+
+    <div class="callout callout--center">
+      <p>想聊聊天？去 <a href="/guestbook">留言板</a> 坐坐，或者 <a href="/rss.xml">订阅 RSS</a>。</p>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+
+

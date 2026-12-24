@@ -1,0 +1,113 @@
+<%- include('_top') %>
+
+<form class="settings-form" action="/admin/settings" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+  <section class="panel">
+    <h2 class="panel__title">站点信息</h2>
+    <div class="form-grid">
+      <label class="field">
+        <span>站点名称</span>
+        <input type="text" name="siteName" value="<%= settings.siteName %>" maxlength="20" required>
+      </label>
+      <label class="field">
+        <span>建站年份</span>
+        <input type="text" name="since" value="<%= settings.since %>" maxlength="10" placeholder="2026">
+      </label>
+      <label class="field field--full">
+        <span>副标题 / 标语</span>
+        <input type="text" name="tagline" value="<%= settings.tagline %>" maxlength="40">
+      </label>
+      <label class="field field--full">
+        <span>站点描述 <em>用于搜索引擎和分享卡片</em></span>
+        <textarea name="description" rows="2" maxlength="160"><%= settings.description %></textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">首页文案</h2>
+    <div class="form-grid">
+      <label class="field">
+        <span>顶部小字</span>
+        <input type="text" name="heroKicker" value="<%= settings.heroKicker %>" maxlength="40">
+      </label>
+      <label class="field">
+        <span>大标题</span>
+        <input type="text" name="heroTitle" value="<%= settings.heroTitle %>" maxlength="20">
+      </label>
+      <label class="field field--full">
+        <span>介绍文字</span>
+        <textarea name="heroLead" rows="3" maxlength="300"><%= settings.heroLead %></textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">关于页面</h2>
+    <label class="field">
+      <span>支持 Markdown</span>
+      <textarea name="about" rows="12" class="mono"><%= settings.about %></textarea>
+    </label>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">页脚与联系方式</h2>
+    <div class="form-grid">
+      <label class="field">
+        <span>页脚一句话</span>
+        <input type="text" name="footerNote" value="<%= settings.footerNote %>" maxlength="100">
+      </label>
+      <label class="field">
+        <span>ICP 备案号 <em>选填</em></span>
+        <input type="text" name="icp" value="<%= settings.icp %>" maxlength="80" placeholder="浙ICP备xxxxxxxx号">
+      </label>
+      <label class="field">
+        <span>邮箱</span>
+        <input type="email" name="email" value="<%= settings.email %>" maxlength="120">
+      </label>
+      <label class="field">
+        <span>GitHub 链接</span>
+        <input type="url" name="github" value="<%= settings.github %>" maxlength="200" placeholder="https://github.com/yourname">
+      </label>
+      <label class="field">
+        <span>所在城市</span>
+        <input type="text" name="location" value="<%= settings.location %>" maxlength="60" placeholder="比如：杭州">
+      </label>
+      <label class="field">
+        <span>职业 / 身份</span>
+        <input type="text" name="occupation" value="<%= settings.occupation %>" maxlength="60" placeholder="比如：开发者">
+      </label>
+      <label class="field field--full">
+        <span>当前状态 <em>关于页展示的一句话</em></span>
+        <input type="text" name="statusText" value="<%= settings.statusText %>" maxlength="100" placeholder="比如：正在把日子过轻一点">
+      </label>
+      <label class="field field--full">
+        <span>技能标签 <em>用逗号分隔</em></span>
+        <input type="text" name="skills" value="<%= settings.skills %>" maxlength="500" placeholder="写作, 记账, 前端开发">
+      </label>
+      <label class="field field--full">
+        <span>友情链接 <em>每行一条：名称 | 网址</em></span>
+        <textarea name="links" rows="4" class="mono" maxlength="2000" placeholder="某位朋友 | https://example.com"><%= settings.links %></textarea>
+      </label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel__title">开关</h2>
+    <label class="checkbox">
+      <input type="checkbox" name="allowRegister" <%= settings.allowRegister ? 'checked' : '' %>>
+      <span>允许新用户注册</span>
+    </label>
+    <label class="checkbox">
+      <input type="checkbox" name="commentsOpen" <%= settings.commentsOpen ? 'checked' : '' %>>
+      <span>允许文章评论</span>
+    </label>
+  </section>
+
+  <div class="form-actions">
+    <button class="btn btn-primary" type="submit">保存设置</button>
+  </div>
+</form>
+
+<%- include('_bottom') %>

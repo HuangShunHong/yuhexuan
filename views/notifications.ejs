@@ -1,0 +1,46 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <p class="eyebrow">INBOX</p>
+      <h1>通知</h1>
+      <p class="page-head__sub">
+        <% if (unread > 0) { %>你有 <strong><%= unread %></strong> 条未读通知。<% } else { %>暂时没有未读通知。<% } %>
+      </p>
+    </header>
+
+    <% if (unread > 0) { %>
+      <form class="notif-actions" action="/notifications/read" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-ghost btn-sm" type="submit">全部标为已读</button>
+      </form>
+    <% } %>
+
+    <% if (items.length) { %>
+      <ul class="notif-list">
+        <% items.forEach(function (item) { %>
+          <li class="notif <%= item.unread ? 'is-unread' : '' %>">
+            <span class="notif__dot"></span>
+            <div class="notif__body">
+              <div class="notif__head">
+                <h2><%= item.title %></h2>
+                <time datetime="<%= item.createdAt %>"><%= h.timeAgo(item.createdAt) %></time>
+              </div>
+              <div class="notif__meta"><%= item.from %> · <%= h.fmtDateTime(item.createdAt) %></div>
+              <div class="notif__content"><%- item.html %></div>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="empty-state">
+        <p class="empty-state__glyph">☾</p>
+        <p>还没有收到通知。</p>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,104 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page planner-page" data-user="<%= user ? user.id : '' %>">
+  <div class="container container--narrow">
+    <header class="page-head planner-head">
+      <p class="eyebrow">TRAVEL PLANNER</p>
+      <h1>行程规划</h1>
+      <p class="page-head__sub">用 Kaggle 景点数据本地规划路线：每天 2–3 个景点，自动核算门票、交通与食宿预算。图片优先读取本地素材，缺失时自动回退数据集链接。</p>
+      <nav class="planner-nav" aria-label="旅行板块导航">
+        <a href="/travel">← 返回 AI 旅行规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/planner" class="is-current">景点行程规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/map">旅行地图</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/areas">行政区划</a>
+      </nav>
+    </header>
+
+    <section class="panel planner-form-panel" aria-label="规划条件">
+      <form class="planner-form" id="plannerForm" novalidate>
+        <div class="planner-form__grid">
+          <label class="field">
+            <span>出发地 <em>必填</em></span>
+            <input type="text" id="plannerOrigin" name="origin" maxlength="40" autocomplete="off" placeholder="比如：昆明">
+          </label>
+          <label class="field">
+            <span>目的地 <em>必填</em></span>
+            <input type="text" id="plannerDestination" name="destination" maxlength="40" autocomplete="off" placeholder="比如：大理">
+          </label>
+          <label class="field">
+            <span>出发日期 <em>必填</em></span>
+            <input type="date" id="plannerDate" name="date">
+          </label>
+          <label class="field">
+            <span>游玩天数 <em>必填</em></span>
+            <input type="number" id="plannerDays" name="days" min="1" max="15" step="1" value="3" inputmode="numeric">
+          </label>
+          <label class="field field--full">
+            <span>预算（元） <em>必填，大于 0</em></span>
+            <input type="number" id="plannerBudget" name="budget" min="1" step="1" inputmode="decimal" placeholder="比如：3000">
+          </label>
+        </div>
+
+        <div class="planner-errors" id="plannerErrors" role="alert" aria-live="assertive" hidden></div>
+
+        <div class="planner-actions">
+          <button class="btn btn-primary" type="submit" id="plannerSubmit">开始规划</button>
+          <button class="btn btn-ghost" type="button" id="plannerReset">重新规划</button>
+          <button class="btn btn-outline" type="button" id="plannerSave" disabled>保存行程</button>
+        </div>
+        <p class="field-hint">纯浏览器本地计算，不调用地图接口。景点图片按「本地素材 → Kaggle 数据集链接 → 占位图」顺序自动降级。</p>
+      </form>
+    </section>
+
+    <div class="planner-skeleton" id="plannerSkeleton" hidden aria-hidden="true">
+      <div class="skeleton skeleton--wide"></div>
+      <div class="skeleton-grid">
+        <div class="skeleton skeleton--card"></div>
+        <div class="skeleton skeleton--card"></div>
+        <div class="skeleton skeleton--card"></div>
+      </div>
+    </div>
+
+    <section class="planner-empty" id="plannerEmpty" hidden aria-live="polite">
+      <div class="planner-empty__icon" aria-hidden="true">◇</div>
+      <h2>暂无匹配景点，试试其他目的地</h2>
+      <p>当前数据集里没有这条线路附近的景点。可以换成昆明、大理、丽江、桂林、杭州、西安、成都或厦门，也可以缩短路线范围。</p>
+    </section>
+
+    <div id="plannerResult" hidden>
+      <section class="panel planner-overview" id="plannerOverview" aria-label="行程总览"></section>
+
+      <section class="panel planner-budget" id="plannerBudgetCard" aria-label="预算明细"></section>
+
+      <section class="planner-days" id="plannerDays" aria-label="每日行程"></section>
+
+      <details class="panel planner-alternatives" id="plannerAlternatives" hidden>
+        <summary>备选景点 <span id="plannerAltCount"></span></summary>
+        <div class="planner-alternatives__list" id="plannerAltList"></div>
+      </details>
+    </div>
+
+    <section class="panel planner-library" aria-label="收藏与已保存行程">
+      <div class="panel__head">
+        <h2>我的收藏与行程</h2>
+        <span class="hint" id="plannerLibraryHint">仅保存在当前浏览器</span>
+      </div>
+      <div class="planner-library__groups">
+        <div>
+          <h3>收藏景点 <span class="badge" id="plannerFavCount">0</span></h3>
+          <div class="planner-favs" id="plannerFavs"><p class="hint">还没有收藏景点，点景点卡片左上角的 ♡ 即可收藏。</p></div>
+        </div>
+        <div>
+          <h3>已保存行程 <span class="badge" id="plannerPlanCount">0</span></h3>
+          <div class="planner-saved" id="plannerSaved"><p class="hint">还没有保存行程。</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<%- include('partials/footer', { pageScript: '/js/travel-planner.js' }) %>

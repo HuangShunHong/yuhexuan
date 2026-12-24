@@ -1,0 +1,139 @@
+<%- include('partials/head', { bodyClass: 'page-home page-guestbook', pageStyles: '/css/home.css?v=1.2.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <div class="hv3-eyebrow"><span class="hv3-eyebrow__tag">留言</span><span class="hv3-eyebrow__line" aria-hidden="true"></span><span>路过就坐</span></div>
+      <h1>留言板</h1>
+      <p class="page-head__sub">登录后可以留言。想公开就公开，不想让人看见就直接写给站长。</p>
+    </header>
+
+    <% if (user) { %>
+      <form class="guestbook-form" action="/guestbook" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <textarea name="content" rows="3" minlength="2" maxlength="500" placeholder="今天过得怎么样？（2–500 字）" required></textarea>
+
+        <div class="guestbook-options">
+          <label class="radio">
+            <input type="radio" name="visibility" value="public" checked>
+            <span>公开留言</span>
+          </label>
+          <label class="radio">
+            <input type="radio" name="visibility" value="admin">
+            <span>仅站长可见</span>
+          </label>
+          <span class="guestbook-options__divider"></span>
+          <label class="checkbox">
+            <input type="checkbox" name="anonymous" value="1">
+            <span>匿名留言（不显示我的昵称）</span>
+          </label>
+        </div>
+
+        <div class="guestbook-form__foot">
+          <span class="hint">以 <strong><%= user.displayName || user.username %></strong> 的身份留言</span>
+          <button class="btn btn-primary btn-sm" type="submit">贴上墙</button>
+        </div>
+      </form>
+    <% } else { %>
+      <div class="callout">
+        <p><a href="/login?next=%2Fguestbook">登录</a> 或 <a href="/register">注册</a> 后就可以留言了。</p>
+      </div>
+    <% } %>
+
+    <% if (mine.length) { %>
+      <section class="my-messages">
+        <div class="panel__head">
+          <h2>我的留言</h2>
+          <span class="hint">包括仅站长可见的留言</span>
+        </div>
+        <ul class="my-message-list">
+          <% mine.forEach(function (message) { %>
+            <li class="my-message" id="my-message-<%= message.id %>">
+              <div class="my-message__badges">
+                <span class="badge <%= message.visibility === 'admin' ? 'badge--warn' : 'badge--ok' %>">
+                  <%= message.visibility === 'admin' ? '仅站长可见' : '公开' %>
+                </span>
+                <% if (message.anonymous) { %><span class="badge">匿名</span><% } %>
+                <time><%= h.fmtDateTime(message.createdAt) %></time>
+              </div>
+              <p><%= message.content %></p>
+              <span class="badge badge--ok" data-reply-count><%= message.replies ? message.replies.length : 0 %> 条回复</span>
+              <% if (message.replies && message.replies.length) { %>
+                <div class="my-message__replies">
+                <% message.replies.forEach(function (reply) { %>
+                  <p class="my-message__reply"><strong><%= reply.name %><% if (reply.role === 'admin') { %> · 站长<% } %>：</strong><%= reply.content %></p>
+                <% }) %>
+                </div>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    <% } %>
+
+    <% if (messages.length) { %>
+      <div class="panel__head">
+        <h2>留言墙</h2>
+        <span class="hint">公开留言</span>
+      </div>
+      <ul class="guestbook-list">
+        <% messages.forEach(function (message) { %>
+          <% var displayName = message.anonymous ? '匿名' : message.name; %>
+          <li class="guestbook-item" id="message-<%= message.id %>">
+            <span class="avatar avatar-sm avatar-fallback"><%= displayName.slice(0, 1) %></span>
+            <div class="guestbook-item__body">
+              <div class="guestbook-item__head">
+                <strong><%= displayName %></strong>
+                <% if (message.anonymous) { %><span class="badge">匿名</span><% } %>
+                <time datetime="<%= message.createdAt %>"><%= h.timeAgo(message.createdAt) %></time>
+              </div>
+              <p><%= message.content %></p>
+              <% var replies = Array.isArray(message.replies) ? message.replies : []; %>
+              <div class="gb-reply-block" data-reply-for="<%= message.id %>">
+                <% if (replies.length) { %>
+                  <ul class="gb-reply-list" data-reply-list>
+                    <% replies.forEach(function (reply) { %>
+                      <li class="gb-reply">
+                        <div class="gb-reply__head">
+                          <strong><%= reply.name || '访客' %></strong>
+                          <% if (reply.role === 'admin') { %><span class="badge badge--ok">站长</span><% } %>
+                          <% if (reply.anonymous) { %><span class="badge">匿名</span><% } %>
+                          <time datetime="<%= reply.createdAt %>"><%= h.timeAgo(reply.createdAt) %></time>
+                        </div>
+                        <p><%= reply.content %></p>
+                      </li>
+                    <% }) %>
+                  </ul>
+                <% } %>
+                <% if (user) { %>
+                  <button class="gb-reply-toggle" type="button" data-reply-toggle aria-expanded="false">
+                    <span><%= replies.length ? '回复 · ' + replies.length : '回复' %></span>
+                  </button>
+                  <form class="gb-reply-form" data-reply-form hidden>
+                    <textarea name="content" rows="2" minlength="2" maxlength="500" placeholder="回复 <%= displayName %>…（2–500 字）" required></textarea>
+                    <% if (user.role !== 'admin') { %>
+                      <label class="checkbox"><input type="checkbox" name="anonymous" value="1"><span>匿名回复</span></label>
+                    <% } %>
+                    <div class="gb-reply-form__foot">
+                      <span class="gb-reply-error" data-reply-error hidden></span>
+                      <button class="btn btn-primary btn-sm" type="submit">发送回复</button>
+                    </div>
+                  </form>
+                <% } else { %>
+                  <a class="gb-reply-login" href="/login?next=%2Fguestbook">登录后回复</a>
+                <% } %>
+              </div>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="empty-state"><p class="empty-state__glyph">☾</p><p>墙还是空的，写第一句吧。</p></div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+
+

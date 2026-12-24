@@ -1,0 +1,11 @@
+<% if (flash && flash.length) { %>
+  <div class="toasts" id="toasts">
+    <% flash.forEach(function (item) { %>
+      <div class="toast toast--<%= item.type === 'error' ? 'error' : 'success' %>" role="status">
+        <span class="toast__dot"></span>
+        <span class="toast__text"><%= item.message %></span>
+        <button type="button" class="toast__close" aria-label="关闭" data-toast-close>×</button>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

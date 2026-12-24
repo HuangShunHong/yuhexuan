@@ -1,0 +1,148 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="article-head travel-plan-head">
+      <div class="article-head__tags">
+        <span class="badge <%= plan.provider === 'local' || plan.provider === 'template' ? '' : 'badge--ok' %>">
+          <%= plan.provider === 'local' ? '本地规划' : plan.provider === 'template' ? '示例模板' : 'AI 生成' %>
+        </span>
+        <% (plan.preferences || []).forEach(function (item) { %>
+          <span class="tag"><%= item %></span>
+        <% }) %>
+      </div>
+      <h1 class="article-title"><%= plan.destination %></h1>
+      <p class="article-summary">
+        <%= plan.origin ? plan.origin + ' → ' : '' %><%= plan.destination %> · <%= plan.days %> 天 · <%= plan.travelers %> 人 · <%= plan.pace %>节奏
+        <% if (plan.startDate) { %> · <%= plan.startDate %> 出发<% } %>
+        <% if (plan.budget) { %> · 预算 <%= plan.budget %><% } %>
+      </p>
+      <p class="article-meta">
+        <span><%= h.fmtDateTime(plan.createdAt) %></span>
+        <span class="dot"></span>
+        <span><%= plan.model || (plan.provider === 'local' ? '本地规划引擎' : '示例模板') %></span>
+      </p>
+    </header>
+
+    <% if (plan.route && plan.route.mode !== 'none') { %>
+      <section class="route-card" aria-label="路线概览">
+        <% if (plan.route.images && plan.route.images.destination) { %>
+          <figure class="route-hero">
+            <img src="<%= plan.route.images.destination %>" alt="<%= plan.route.destination %>风光" loading="lazy">
+            <figcaption><%= plan.route.destination %> · 目的地风光</figcaption>
+          </figure>
+        <% } %>
+        <div class="route-card__head">
+          <h2>路线概览</h2>
+          <span class="badge badge--ok"><%= plan.route.label %></span>
+        </div>
+        <div class="route-timeline">
+          <div class="route-node route-node--start">
+            <span class="route-node__dot"></span>
+            <strong><%= plan.route.origin %></strong>
+            <small>出发地</small>
+          </div>
+          <% plan.route.stopovers.forEach(function (stop) { %>
+            <div class="route-node route-node--stop">
+              <span class="route-node__dot"></span>
+              <% if (stop.cover) { %><img class="route-node__img" src="<%= stop.cover %>" alt="<%= stop.city %>风光" loading="lazy"><% } %>
+              <strong><%= stop.city %></strong>
+              <small>途经停留 · <%= stop.spots.map(function (s) { return s.n; }).join('、') %></small>
+            </div>
+          <% }) %>
+          <div class="route-node route-node--end">
+            <span class="route-node__dot"></span>
+            <strong><%= plan.route.destination %></strong>
+            <small>目的地</small>
+          </div>
+        </div>
+        <% (plan.route.stopovers || []).forEach(function (stop) { %>
+          <% const spotImgs = (stop.spots || []).filter(function (p) { return p.img; }); %>
+          <% if (spotImgs.length) { %>
+            <div class="route-gallery">
+              <% spotImgs.forEach(function (p) { %>
+                <figure>
+                  <img src="<%= p.img %>" alt="<%= stop.city %> · <%= p.n %>" loading="lazy">
+                  <figcaption><%= stop.city %> · <%= p.n %></figcaption>
+                </figure>
+              <% }) %>
+            </div>
+          <% } %>
+        <% }) %>
+        <div class="route-card__facts">
+          <div><span>单程时长</span><strong><%= plan.route.totalMin >= 60 ? Math.floor(plan.route.totalMin / 60) + ' 小时 ' + (plan.route.totalMin % 60) + ' 分' : plan.route.totalMin + ' 分钟' %></strong></div>
+          <div><span>单程费用</span><strong>¥<%= plan.route.low.toLocaleString('zh-CN') %>–<%= plan.route.high.toLocaleString('zh-CN') %>/人</strong></div>
+          <div><span>线路</span><strong><%= plan.route.corridor || '按距离估算' %></strong></div>
+          <div><span>途经停留</span><strong><%= plan.route.stopovers.length ? plan.route.stopovers.length + ' 站' : '无' %></strong></div>
+        </div>
+        <p class="route-card__note"><%= plan.route.summary %>交通时长与费用为参考估算，实际以 12306 / 航司公告为准。</p>
+      </section>
+    <% } %>
+
+    <div class="travel-plan-actions">
+      <a class="btn btn-primary btn-sm" href="/travel/<%= plan.id %>/pdf">下载完整 PDF</a>
+      <button class="btn btn-ghost btn-sm" type="button" id="sharePlan">生成分享二维码</button>
+      <a class="btn btn-ghost btn-sm" href="/travel/<%= plan.id %>/ics">下载日历 .ics</a>
+      <button class="btn btn-ghost btn-sm" type="button" id="copyPlan">复制行程</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="printPlan">打印 / 存 PDF</button>
+      <a class="btn btn-ghost btn-sm" href="/travel">再规划一份</a>
+      <form action="/travel/<%= plan.id %>/delete" method="post" data-confirm="删除这份行程？">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-danger btn-sm" type="submit">删除</button>
+      </form>
+    </div>
+
+    <article class="prose travel-prose" id="planContent">
+      <%- html %>
+    </article>
+  </div>
+</main>
+
+<div class="qr-modal" id="qrModal" hidden role="dialog" aria-modal="true" aria-label="行程分享二维码">
+  <div class="qr-modal__backdrop" data-close-qr></div>
+  <div class="qr-modal__panel">
+    <button class="qr-modal__close" type="button" data-close-qr aria-label="关闭">×</button>
+    <h2>生成带密码的分享二维码</h2>
+    <p class="hint">扫码的人必须输入你设置的<strong>访问密码</strong>才能查看行程、下载 PDF 和日历。请把密码<strong>单独</strong>告诉对方，不要和二维码一起转发。</p>
+
+    <form id="shareForm" class="qr-form" autocomplete="off">
+      <label class="field">
+        <span>访问密码 <em>必填，4–32 位</em></span>
+        <div class="qr-password-row">
+          <input id="sharePassword" type="password" name="password" minlength="4" maxlength="32" autocomplete="new-password" placeholder="例如：gz2026" required>
+          <button class="btn btn-ghost btn-sm" type="button" id="genSharePwd">随机生成</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="toggleSharePwd">显示</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>密码提示 <em>可选，帮对方想起来</em></span>
+        <input id="shareHint" type="text" name="hint" maxlength="40" placeholder="例如：出发日期">
+      </label>
+      <p class="qr-form__note">每次生成都会作废旧链接，之前发出去的二维码会立即失效。</p>
+      <p class="form-error" id="shareError" hidden></p>
+      <button class="btn btn-primary qr-form__submit" type="submit" id="shareSubmit">生成二维码</button>
+    </form>
+
+    <div id="shareResult" hidden>
+      <div class="qr-modal__code" id="qrCodeBox"><span class="hint">正在生成…</span></div>
+      <input class="qr-modal__url" id="qrUrl" type="text" readonly aria-label="分享链接">
+      <div class="qr-password-box">
+        <span>访问密码</span>
+        <strong id="sharePasswordText"></strong>
+        <button class="btn btn-ghost btn-sm" type="button" id="copySharePwd">复制密码</button>
+      </div>
+      <div class="qr-modal__actions">
+        <button class="btn btn-ghost btn-sm" type="button" id="copyQrUrl">复制链接</button>
+        <a class="btn btn-primary btn-sm" id="downloadQr" href="#" download="行程二维码.png">下载二维码 PNG</a>
+      </div>
+      <div class="qr-modal__foot">
+        <button class="btn btn-ghost btn-sm" type="button" id="shareRegen">重新生成（作废旧链接）</button>
+        <button class="btn btn-danger btn-sm" type="button" id="shareRevoke">停用分享</button>
+      </div>
+      <p class="hint" id="shareStatus"></p>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

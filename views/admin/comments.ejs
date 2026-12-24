@@ -1,0 +1,37 @@
+<%- include('_top') %>
+
+<section class="panel">
+  <div class="panel__head">
+    <h2>评论 <span class="muted"><%= comments.length %></span></h2>
+    <p class="hint">最新 200 条</p>
+  </div>
+
+  <ul class="admin-list">
+    <% comments.forEach(function (comment) { %>
+      <li class="admin-list__item">
+        <span class="avatar avatar-sm avatar-fallback"><%= (comment.authorName || '客').slice(0, 1) %></span>
+        <div class="admin-list__body">
+          <div class="admin-list__head">
+            <strong><%= comment.authorName %></strong>
+            <time><%= h.fmtDateTime(comment.createdAt) %></time>
+            <% if (comment.postSlug) { %>
+              <a class="admin-list__link" href="/post/<%= comment.postSlug %>#comments" target="_blank" rel="noopener">《<%= comment.postTitle %>》</a>
+            <% } else { %>
+              <span class="muted">（文章已删除）</span>
+            <% } %>
+          </div>
+          <p><%= comment.content %></p>
+        </div>
+        <form action="/admin/comments/<%= comment.id %>/delete" method="post" class="inline-form" data-confirm="删除这条评论？">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="btn btn-danger btn-xs" type="submit">删除</button>
+        </form>
+      </li>
+    <% }) %>
+    <% if (!comments.length) { %>
+      <li class="empty-state empty-state--sm"><p>还没有评论。</p></li>
+    <% } %>
+  </ul>
+</section>
+
+<%- include('_bottom') %>

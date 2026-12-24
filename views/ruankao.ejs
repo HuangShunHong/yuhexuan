@@ -1,0 +1,192 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <p class="eyebrow">TOOL · RUANKAO</p>
+      <h1>软考成绩监控</h1>
+      <p class="page-head__sub">
+        每 <%= monitor.intervalMinutes %> 分钟检查一次软考官网，出现「2026 年下半年成绩」公告就提醒你。
+      </p>
+    </header>
+
+    <section class="monitor-hero <%= monitor.detected ? 'is-detected' : '' %>">
+      <div class="monitor-hero__top">
+        <span class="monitor-status">
+          <i class="monitor-dot <%= monitor.enabled ? '' : 'is-off' %>"></i>
+          <%= monitor.enabled ? '监控中' : '已暂停' %>
+        </span>
+        <span class="monitor-hero__email <%= monitor.email.verified ? 'is-on' : '' %>">
+          <%= monitor.email.verified
+            ? 'QQ 邮件通知已开启'
+            : monitor.email.configured
+              ? 'QQ 邮件未验证'
+              : 'QQ 邮件通知未配置' %>
+        </span>
+      </div>
+
+      <h2><%= monitor.detected ? '成绩公告出来了！' : '还在等成绩…' %></h2>
+      <p class="monitor-hero__msg"><%= monitor.lastMessage %></p>
+
+      <div class="monitor-meta">
+        <span>上次检测：<%= monitor.lastCheckAt ? h.timeAgo(monitor.lastCheckAt) : '还没开始' %></span>
+        <span>间隔：<%= monitor.intervalMinutes %> 分钟</span>
+        <span>官网状态：<%= monitor.lastCheckOk === null ? '—' : monitor.lastCheckOk ? '正常' : '访问异常' %></span>
+      </div>
+
+      <div class="monitor-actions">
+        <a class="btn btn-primary" href="https://www.ruankao.org.cn/" target="_blank" rel="noopener">打开软考官网 ↗</a>
+        <% if (user && user.role === 'admin') { %>
+          <form action="/ruankao/check" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-ghost" type="submit">立即检测</button>
+          </form>
+        <% } %>
+      </div>
+
+      <% if (monitor.detected) { %>
+        <div class="monitor-banner">
+          <div>
+            <strong><%= monitor.detectedTitle %></strong>
+            <span>检测于 <%= h.fmtDateTime(monitor.detectedAt) %><%= monitor.notifiedAt ? ' · 邮件已发送' : '' %></span>
+          </div>
+          <a href="https://www.ruankao.org.cn/" target="_blank" rel="noopener">去查分 →</a>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (user && user.role === 'admin') { %>
+      <section class="panel monitor-panel">
+        <div class="panel__head">
+          <h2>监控设置</h2>
+          <span class="hint">仅站长可见</span>
+        </div>
+
+        <div class="monitor-settings">
+          <form action="/ruankao/toggle" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn <%= monitor.enabled ? 'btn-danger' : 'btn-primary' %> btn-sm" type="submit">
+              <%= monitor.enabled ? '暂停监控' : '开启监控' %>
+            </button>
+          </form>
+
+          <form class="monitor-interval" action="/ruankao/interval" method="post">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <span>每</span>
+            <input class="select select--sm" type="number" name="minutes" min="1" max="120" value="<%= monitor.intervalMinutes %>">
+            <span>分钟检测一次</span>
+            <button class="btn btn-ghost btn-xs" type="submit">保存</button>
+          </form>
+
+          <form action="/ruankao/rearm" method="post" data-confirm="重新布防后，下次检测到公告会再次发通知，确定吗？">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn-ghost btn-sm" type="submit">重新布防</button>
+          </form>
+        </div>
+
+        <% if (monitor.lastError) { %>
+          <p class="form-error">最近一次访问官网失败：<%= monitor.lastError %></p>
+        <% } %>
+        <% if (monitor.lastEmailError) { %>
+          <p class="form-error">最近一次邮件发送失败：<%= monitor.lastEmailError %></p>
+        <% } %>
+      </section>
+
+      <section class="panel monitor-panel">
+        <div class="panel__head">
+          <h2>QQ 邮箱通知</h2>
+          <span class="badge <%= monitor.email.verified ? 'badge--ok' : monitor.email.configured ? 'badge--warn' : '' %>">
+            <%= monitor.email.verified ? '已验证' : monitor.email.configured ? '未验证' : '未配置' %>
+          </span>
+        </div>
+
+        <p class="hint">
+          发现公告后会从下面的发件邮箱，发到收件邮箱。QQ 邮箱需要「授权码」，不是 QQ 密码。
+        </p>
+
+        <% if (monitor.email.configured && !monitor.email.verified) { %>
+          <p class="form-error">
+            授权码已保存，但还没有验证通过<% if (monitor.lastEmailError) { %>：<%= monitor.lastEmailError %><% } %>
+          </p>
+        <% } %>
+
+        <form class="form" action="/ruankao/email" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+          <div class="form-grid">
+            <label class="field">
+              <span>SMTP 服务器</span>
+              <input type="text" name="host" value="<%= monitor.email.host %>" placeholder="smtp.qq.com">
+            </label>
+            <label class="field">
+              <span>端口</span>
+              <input type="text" name="port" value="<%= monitor.email.port %>" placeholder="465">
+            </label>
+            <label class="field">
+              <span>发件邮箱</span>
+              <input type="text" name="user" value="<%= monitor.email.user %>" placeholder="3579542699@qq.com">
+            </label>
+            <label class="field">
+              <span>收件邮箱（QQ）</span>
+              <input type="text" name="to" value="<%= monitor.email.to %>" placeholder="3080562453@qq.com">
+            </label>
+            <label class="field field--full">
+              <span>QQ 邮箱授权码 <em><%= monitor.email.configured ? '已设置，留空表示不修改' : '还没设置' %></em></span>
+              <input type="password" name="pass" autocomplete="new-password"
+                     placeholder="<%= monitor.email.configured ? '••••••••' : '在 QQ 邮箱设置 → 账户里生成' %>">
+            </label>
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" name="test" value="1" checked>
+            <span>保存时发送一封测试邮件</span>
+          </label>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">保存并测试</button>
+          </div>
+        </form>
+
+        <details class="monitor-help">
+          <summary>怎么拿到 QQ 邮箱授权码？</summary>
+          <ol>
+            <li>电脑浏览器打开 <a href="https://mail.qq.com/" target="_blank" rel="noopener">mail.qq.com</a> 并登录 3080562453。</li>
+            <li>左上角「设置」→「账号」（或「账户与安全」）。</li>
+            <li>找到「POP3/IMAP/SMTP/Exchange/CardDAV/CalDAV 服务」，开启 <strong>SMTP 服务</strong>。</li>
+            <li>按提示验证后，会生成一串 16 位的<strong>授权码</strong>，复制到上面保存即可。</li>
+          </ol>
+        </details>
+      </section>
+    <% } %>
+
+    <section class="panel monitor-panel">
+      <div class="panel__head">
+        <h2>检测记录</h2>
+        <span class="hint">最近 20 次</span>
+      </div>
+
+      <ul class="monitor-history">
+        <% monitor.history.forEach(function (item) { %>
+          <li class="<%= item.ok ? '' : 'is-error' %>">
+            <span class="monitor-history__dot"></span>
+            <div class="monitor-history__body">
+              <strong><%= item.message %></strong>
+              <small><%= h.fmtDateTime(item.at) %> · 耗时 <%= item.ms %>ms</small>
+            </div>
+            <% if (item.detected) { %><span class="badge badge--ok">命中</span><% } %>
+          </li>
+        <% }) %>
+        <% if (!monitor.history.length) { %>
+          <li class="muted monitor-history__empty">还没有检测记录，稍等几秒刷新看看。</li>
+        <% } %>
+      </ul>
+    </section>
+
+    <div class="callout">
+      <p>检测在服务器后台运行，关掉浏览器也会继续。发现公告后，全站顶部会出现提示条，并尝试发送 QQ 邮件。</p>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

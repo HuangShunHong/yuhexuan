@@ -1,0 +1,152 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <p class="eyebrow">AI TRAVEL</p>
+      <h1>AI 旅行规划</h1>
+      <p class="page-head__sub">填好出发地、目的地、天数和预算，自动规划交通方式、沿途停留点与逐日行程。登录后可用。</p>
+      <nav class="planner-nav" aria-label="旅行板块导航">
+        <a href="/travel" class="is-current">路线与交通规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/planner">景点行程规划（Kaggle 数据）</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/map">旅行地图</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/areas">行政区划</a>
+      </nav>
+    </header>
+
+    <% if (!config.hasKey || !config.enabled) { %>
+      <div class="callout">
+        <p>
+          当前使用<strong>本地规划引擎</strong>：内置 84 座城市与 10 条高铁线路，能按出发地、目的地、预算和时间推荐高铁或飞机，并在合适时安排途经城市下车游玩；无需 API Key，支持导出 PDF、日历与分享二维码。HTTP 站点下「定位当前城市」会自动改用网络 IP 推测（可手动改）。
+          <% if (!config.hasKey) { %>站长配置 AI 模型后，还能生成更个性化的版本。<% } %>
+        </p>
+      </div>
+    <% } %>
+
+    <section class="panel travel-form-panel">
+      <form class="form" action="/travel/generate" method="post" id="travelForm">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+        <div class="form-grid">
+          <label class="field field--full">
+            <span>目的地 <em>想去哪</em></span>
+            <input type="text" name="destination" id="travelDestination" maxlength="60" required placeholder="比如：北京、成都、大理…" list="travelCityList">
+          </label>
+
+          <label class="field field--full">
+            <span>出发地 <em>你现在在哪</em></span>
+            <input type="text" name="origin" id="travelOrigin" maxlength="60" placeholder="比如：上海、广州、杭州…输入时会提示城市" list="travelCityList" autocomplete="off">
+            <span class="field-hint">常用城市：<button type="button" class="city-shortcut" data-city="北京">北京</button><button type="button" class="city-shortcut" data-city="上海">上海</button><button type="button" class="city-shortcut" data-city="广州">广州</button><button type="button" class="city-shortcut" data-city="成都">成都</button><button type="button" class="city-shortcut" data-city="西安">西安</button>
+              <button type="button" class="city-shortcut city-shortcut--locate" id="locateMe" title="HTTPS 站点用浏览器定位，HTTP 站点自动改用网络 IP 推测">定位当前城市</button>
+              <label class="inline-check"><input type="checkbox" id="rememberOrigin"> 记住</label>
+            </span>
+          </label>
+
+          <label class="field">
+            <span>天数</span>
+            <input type="number" name="days" id="travelDays" min="1" max="30" value="4" required>
+          </label>
+
+          <label class="field">
+            <span>出发日期 <em>选填</em></span>
+            <input type="date" name="startDate">
+          </label>
+
+          <label class="field">
+            <span>同行人数</span>
+            <input type="number" name="travelers" id="travelers" min="1" max="20" value="2">
+          </label>
+
+          <label class="field">
+            <span>预算 <em>选填</em></span>
+            <input type="text" name="budget" id="budget" maxlength="40" placeholder="比如：人均 3000 元">
+          </label>
+        </div>
+
+        <div class="field">
+          <span>交通偏好</span>
+          <div class="seg" id="transportSeg">
+            <label><input type="radio" name="transport" value="智能" checked><span>智能推荐</span></label>
+            <label><input type="radio" name="transport" value="高铁"><span>高铁优先</span></label>
+            <label><input type="radio" name="transport" value="飞机"><span>飞机优先</span></label>
+            <label><input type="radio" name="transport" value="自驾"><span>自驾</span></label>
+          </div>
+          <span class="field-hint">智能推荐会结合距离、天数与预算：短途优先高铁，长途或赶时间优先飞机，天数充裕时优先安排高铁沿途停留。</span>
+        </div>
+
+        <div class="field">
+          <label class="inline-check stopover-toggle">
+            <input type="checkbox" name="stopover" id="stopover" value="true" checked>
+            <span>允许途中城市下车停留游玩 <em>有高铁线路且天数充足时自动安排</em></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <span>偏好 <em>可多选</em></span>
+          <div class="check-chips">
+            <% preferences.forEach(function (item) { %>
+              <label class="check-chip">
+                <input type="checkbox" name="preferences" value="<%= item %>">
+                <span><%= item %></span>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="field">
+          <span>节奏</span>
+          <div class="seg" id="paceSeg">
+            <label><input type="radio" name="pace" value="轻松"><span>轻松</span></label>
+            <label><input type="radio" name="pace" value="适中" checked><span>适中</span></label>
+            <label><input type="radio" name="pace" value="紧凑"><span>紧凑</span></label>
+          </div>
+        </div>
+
+        <label class="field field--full">
+          <span>其他要求 <em>选填，会据此调整景点</em></span>
+          <textarea name="notes" id="travelNotes" maxlength="200" rows="3" placeholder="比如：想看海和日落、带老人孩子少走路、多安排美食和古镇、避开爬山…"></textarea>
+          <span class="field-hint">可写想去的景点类型、同行人情况、饮食或体力限制；本地规划会优先挑匹配的景点，并写进行程说明。</span>
+        </label>
+
+        <div class="route-preview" id="routePreview" hidden aria-live="polite"></div>
+
+        <div class="form-actions travel-actions">
+          <button class="btn btn-primary" type="submit" id="travelSubmit">生成行程</button>
+          <span class="hint" id="travelLoading" hidden>正在规划，大约需要 20–60 秒，请不要关闭页面…</span>
+        </div>
+      </form>
+    </section>
+
+    <% if (plans.length) { %>
+      <section class="travel-history">
+        <div class="panel__head">
+          <h2>我的行程</h2>
+          <span class="hint">最近 <%= plans.length %> 份</span>
+        </div>
+        <ul class="travel-history__list">
+          <% plans.forEach(function (plan) { %>
+            <li>
+              <a href="/travel/<%= plan.id %>">
+                <span class="travel-history__dest"><%= plan.origin ? plan.origin + ' → ' : '' %><%= plan.destination %></span>
+                <span class="travel-history__meta"><%= plan.days %> 天 · <%= h.fmtDateTime(plan.createdAt) %><% if (plan.route && plan.route.stopovers && plan.route.stopovers.length) { %> · 途经 <%= plan.route.stopovers.map(function (s) { return s.city; }).join('/') %><% } %></span>
+              </a>
+              <span class="badge <%= plan.provider === 'local' || plan.provider === 'template' ? '' : 'badge--ok' %>">
+                <%= plan.provider === 'local' ? '本地规划' : plan.provider === 'template' ? '示例' : 'AI' %>
+              </span>
+            </li>
+          <% }) %>
+        </ul>
+      </section>
+    <% } %>
+  </div>
+</main>
+
+<datalist id="travelCityList">
+  <% cities.forEach(function (city) { %><option value="<%= city.name %>" data-lat="<%= city.lat %>" data-lng="<%= city.lng %>"><% }) %>
+</datalist>
+
+<%- include('partials/footer') %>

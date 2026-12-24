@@ -1,0 +1,54 @@
+<%- include('partials/head', { bodyClass: 'auth-page' }) %>
+
+<main class="auth">
+  <section class="auth__art">
+    <img class="auth__art-bg" src="/img/hero.jpg" alt="">
+    <div class="auth__art-veil"></div>
+    <div class="auth__art-content">
+      <a class="brand brand--light" href="/">
+        <img class="brand-mark" src="/img/logo.svg" alt="" width="38" height="38">
+        <span class="brand-text"><strong><%= site.siteName %></strong><small>YUXUAN</small></span>
+      </a>
+      <blockquote>
+        “把日子写成诗，<br>把心事记成账。”
+      </blockquote>
+      <p>一个安静的小站 · 始于 <%= site.since %></p>
+    </div>
+  </section>
+
+  <section class="auth__panel">
+    <div class="auth__card">
+      <a class="auth__home" href="/">← 回到首页</a>
+      <h1>欢迎回来</h1>
+      <p class="auth__sub">登录后可以使用账本、留言和评论。</p>
+
+      <%- include('partials/flash') %>
+
+      <form class="form" action="/login" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="next" value="<%= next %>">
+
+        <label class="field">
+          <span>用户名</span>
+          <input type="text" name="username" autocomplete="username" required autofocus placeholder="你的用户名">
+        </label>
+
+        <label class="field">
+          <span>密码</span>
+          <input type="password" name="password" autocomplete="current-password" required placeholder="至少 8 位">
+        </label>
+
+        <button class="btn btn-primary btn-block" type="submit">登录</button>
+      </form>
+
+      <p class="auth__switch">
+        还没有账号？
+        <% if (site.allowRegister) { %><a href="/register">注册一个</a><% } else { %><span>站长暂时关闭了注册</span><% } %>
+      </p>
+    </div>
+  </section>
+</main>
+
+<script src="/js/app.js?v=1.0.0" defer></script>
+</body>
+</html>

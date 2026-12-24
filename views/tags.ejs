@@ -1,0 +1,33 @@
+<%- include('partials/head', { bodyClass: 'page-home page-tags', pageStyles: '/css/home.css?v=1.2.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <div class="hv3-eyebrow"><span class="hv3-eyebrow__tag">标签</span><span class="hv3-eyebrow__line" aria-hidden="true"></span><span>把散落的文字串起来</span></div>
+      <h1>标签</h1>
+      <p class="page-head__sub">写过的几个方向，点进去看看。</p>
+    </header>
+
+    <% if (tags.length) { %>
+      <div class="tag-filter">
+        <input type="search" id="tagFilter" placeholder="输入关键词筛选标签…" aria-label="筛选标签">
+        <span class="hint">共 <%= tags.length %> 个标签 · <%= tags.reduce(function (s, t) { return s + t.count; }, 0) %> 篇次</span>
+      </div>
+      <div class="tag-cloud tag-cloud--large" id="tagCloud">
+        <% tags.forEach(function (tag) { %>
+          <a class="tag tag--cloud" data-tag="<%= tag.name.toLowerCase() %>" href="/posts?tag=<%= encodeURIComponent(tag.name) %>" style="--weight:<%= Math.min(1.6, 0.9 + tag.count * 0.12) %>">
+            #<%= tag.name %><span><%= tag.count %></span>
+          </a>
+        <% }) %>
+      </div>
+      <p class="hint" id="tagEmpty" hidden>没有匹配的标签，换个词试试。</p>
+    <% } else { %>
+      <div class="empty-state"><p class="empty-state__glyph">☾</p><p>还没有标签。</p></div>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+
+

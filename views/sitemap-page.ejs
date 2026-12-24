@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page sitemap-page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <p class="eyebrow">SITE MAP</p>
+      <h1>站点地图</h1>
+      <p class="page-head__sub">所有页面与文章索引。搜索引擎请使用 <a href="/sitemap.xml">sitemap.xml</a>。</p>
+    </header>
+
+    <section class="panel sitemap-panel">
+      <h2>页面</h2>
+      <ul class="sitemap-list">
+        <li><a href="/">首页</a></li>
+        <li><a href="/posts">全部文章</a></li>
+        <li><a href="/archive">归档</a></li>
+        <li><a href="/tags">标签</a></li>
+        <li><a href="/legal">法律咨询</a></li>
+        <li><a href="/tools">小工具</a></li>
+        <li><a href="/travel">AI 旅行规划</a></li>
+        <li><a href="/guestbook">留言板</a></li>
+        <li><a href="/about">关于</a></li>
+        <li><a href="/subscribe">RSS 订阅</a></li>
+      </ul>
+
+      <h2>文章 <span class="muted"><%= posts.length %></span></h2>
+      <ul class="sitemap-list">
+        <% posts.forEach(function (post) { %>
+          <li>
+            <a href="/post/<%= encodeURIComponent(post.slug) %>"><%= post.title %></a>
+            <time><%= h.fmtDate(post.createdAt) %></time>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

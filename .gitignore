@@ -1,0 +1,10 @@
+node_modules/
+data/
+_tmp/
+public/uploads/*
+!public/uploads/.gitkeep
+.env
+.env.*
+*.log
+.DS_Store
+.workbuddy/

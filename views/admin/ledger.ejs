@@ -1,0 +1,160 @@
+<%- include('_top') %>
+
+<section class="panel">
+  <div class="panel__head">
+    <div>
+      <h2>用户账本</h2>
+      <p class="hint">选择用户，直接给 TA 记账；记账后可以推送通知，用户也可以下载 PDF。</p>
+    </div>
+    <form class="admin-ledger-toolbar" method="get" action="/admin/ledger">
+      <select name="user" class="select select--sm" onchange="this.form.submit()" aria-label="选择用户">
+        <% users.forEach(function (item) { %>
+          <option value="<%= item.id %>" <%= selectedUser && selectedUser.id === item.id ? 'selected' : '' %>><%= item.displayName || item.username %>（@<%= item.username %>）</option>
+        <% }) %>
+      </select>
+      <input type="month" name="month" class="input input--sm" value="<%= month %>" onchange="this.form.submit()" aria-label="选择月份">
+      <button class="btn btn-ghost btn-sm" type="submit">查看</button>
+    </form>
+  </div>
+
+  <% if (!selectedUser) { %>
+    <p class="muted">还没有用户，先去注册一个吧。</p>
+  <% } else { %>
+    <div class="admin-ledger-actions">
+      <span class="hint">当前用户：<strong><%= selectedUser.displayName || selectedUser.username %></strong> · @<%= selectedUser.username %></span>
+      <div class="admin-ledger-actions__buttons">
+        <a class="btn btn-ghost btn-sm" href="/admin/ledger/<%= selectedUser.id %>/pdf?month=<%= month %>">下载 PDF</a>
+        <form action="/admin/ledger/<%= selectedUser.id %>/push" method="post" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <input type="hidden" name="month" value="<%= month %>">
+          <button class="btn btn-primary btn-sm" type="submit">推送本月账单</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <article class="stat-card stat-card--income">
+        <span class="stat-card__label"><%= month %> 收入</span>
+        <strong class="stat-card__value">¥ <%= h.money(summary.income) %></strong>
+        <span class="stat-card__meta"><%= summary.incomeCount %> 笔</span>
+      </article>
+      <article class="stat-card stat-card--expense">
+        <span class="stat-card__label"><%= month %> 支出</span>
+        <strong class="stat-card__value">¥ <%= h.money(summary.expense) %></strong>
+        <span class="stat-card__meta"><%= summary.expenseCount %> 笔</span>
+      </article>
+      <article class="stat-card stat-card--balance">
+        <span class="stat-card__label"><%= month %> 结余</span>
+        <strong class="stat-card__value">¥ <%= h.money(summary.balance) %></strong>
+        <span class="stat-card__meta"><%= summary.count %> 笔记录</span>
+      </article>
+    </div>
+
+    <section class="panel admin-ledger-form">
+      <div class="panel__head">
+        <h2>给 TA 记一笔</h2>
+        <span class="hint">直接写入对方的账本，用户登录后可见</span>
+      </div>
+      <form class="form" method="post" action="/admin/ledger/<%= selectedUser.id %>/add">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="form-grid">
+          <label class="field">
+            <span>类型</span>
+            <select name="type" id="adminLedgerType" class="select">
+              <option value="expense">支出</option>
+              <option value="income">收入</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>金额 <em>精确到小数点后两位</em></span>
+            <input type="text" name="amount" id="adminLedgerAmount" inputmode="decimal" maxlength="12" required placeholder="0.00">
+          </label>
+          <label class="field">
+            <span>分类</span>
+            <select name="category" id="adminLedgerCategory" class="select">
+              <% categories.forEach(function (item) { %>
+                <option value="<%= item.name %>" data-type="<%= item.type %>"><%= item.type === 'income' ? '收入' : '支出' %> · <%= item.name %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="field">
+            <span>日期</span>
+            <input type="date" name="date" value="<%= new Date().toISOString().slice(0, 10) %>" required>
+          </label>
+          <label class="field field--full">
+            <span>备注 <em>选填</em></span>
+            <input type="text" name="note" maxlength="100" placeholder="比如：午餐、工资、报销…">
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">记一笔</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head">
+        <h2><%= month %> 账单明细</h2>
+        <span class="hint"><%= transactions.length %> 笔</span>
+      </div>
+      <% if (!transactions.length) { %>
+        <p class="muted">这个月还没有记录。</p>
+      <% } else { %>
+        <table class="table">
+          <thead>
+            <tr><th>日期</th><th>类型</th><th>分类</th><th>金额</th><th>备注</th><th class="table__actions">操作</th></tr>
+          </thead>
+          <tbody>
+            <% transactions.forEach(function (tx) { %>
+              <tr>
+                <td class="nowrap"><%= tx.date %></td>
+                <td><span class="badge <%= tx.type === 'income' ? 'badge--ok' : 'badge--off' %>"><%= tx.type === 'income' ? '收入' : '支出' %></span></td>
+                <td><%= tx.category %></td>
+                <td class="nowrap">¥ <%= h.money(tx.amount) %></td>
+                <td><%= tx.note || '—' %></td>
+                <td class="table__actions">
+                  <form action="/admin/ledger/<%= selectedUser.id %>/<%= tx.id %>/delete" method="post" class="inline-form" data-confirm="确定删除这笔账单吗？">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn btn-danger btn-xs" type="submit">删除</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  <% } %>
+</section>
+
+<script>
+  (function () {
+    var type = document.getElementById('adminLedgerType');
+    var category = document.getElementById('adminLedgerCategory');
+    var amount = document.getElementById('adminLedgerAmount');
+    if (amount) {
+      amount.addEventListener('blur', function () {
+        var value = String(amount.value || '').trim().replace(/[,，\s]/g, '');
+        if (/^\d+(\.\d{1,2})?$/.test(value)) amount.value = Number(value).toFixed(2);
+      });
+    }
+    if (!type || !category) return;
+    function sync() {
+      var current = type.value;
+      var first = null;
+      Array.prototype.forEach.call(category.options, function (option) {
+        var show = option.dataset.type === current;
+        option.hidden = !show;
+        option.disabled = !show;
+        if (show && !first) first = option;
+      });
+      if (first && (category.selectedOptions[0] == null || category.selectedOptions[0].disabled)) {
+        category.value = first.value;
+      }
+    }
+    type.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+
+<%- include('_bottom') %>

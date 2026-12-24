@@ -1,0 +1,98 @@
+<%- include('_top') %>
+
+<form class="settings-form" action="/admin/travel" method="post">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>AI 模型</h2>
+      <span class="badge <%= config.hasKey ? 'badge--ok' : '' %>"><%= config.hasKey ? '已配置' : '未配置' %></span>
+    </div>
+    <p class="hint">
+      推荐用 DeepSeek（国内可直连、便宜）；也可以填任何 OpenAI 兼容接口。Key 只保存在服务器上，不会展示给用户。
+    </p>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>服务商</span>
+        <select name="provider" id="providerSelect">
+          <% Object.keys(presets).forEach(function (key) { %>
+            <option value="<%= key %>" data-base="<%= presets[key].baseUrl %>" data-model="<%= presets[key].model %>" <%= config.provider === key ? 'selected' : '' %>>
+              <%= key %>
+            </option>
+          <% }) %>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>模型名称</span>
+        <input type="text" name="model" id="modelInput" value="<%= config.model %>" placeholder="deepseek-chat">
+      </label>
+
+      <label class="field field--full">
+        <span>接口地址（Base URL）</span>
+        <input type="text" name="baseUrl" id="baseUrlInput" value="<%= config.baseUrl %>" placeholder="https://api.deepseek.com/v1">
+      </label>
+
+      <label class="field field--full">
+        <span>API Key <em><%= config.hasKey ? '已设置，留空表示不修改' : '还没设置' %></em></span>
+        <input type="password" name="apiKey" autocomplete="new-password" placeholder="<%= config.hasKey ? '••••••••' : 'sk-...' %>">
+      </label>
+
+      <label class="field field--full">
+        <span>SerpAPI Key <em>选填，用于搜索真实网页作为参考</em></span>
+        <input type="password" name="serpApiKey" autocomplete="new-password" placeholder="<%= config.hasSerpKey ? '已设置，留空表示不修改' : '可留空' %>">
+      </label>
+    </div>
+
+    <label class="checkbox">
+      <input type="checkbox" name="enabled" <%= config.enabled ? 'checked' : '' %>>
+      <span>允许用户生成 AI 行程</span>
+    </label>
+
+    <label class="checkbox">
+      <input type="checkbox" name="clearKey" value="1">
+      <span>清除已保存的 API Key</span>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">保存设置</button>
+    </div>
+  </section>
+</form>
+
+<section class="panel">
+  <div class="panel__head">
+    <h2>连接测试</h2>
+    <span class="hint">
+      <% if (config.lastTestAt) { %>
+        <%= config.lastTestOk ? '上次成功' : '上次失败' %> · <%= h.fmtDateTime(config.lastTestAt) %>
+      <% } else { %>还没有测试过<% } %>
+    </span>
+  </div>
+
+  <% if (config.lastTestMessage) { %>
+    <p class="<%= config.lastTestOk ? 'hint' : 'form-error' %>"><%= config.lastTestMessage %></p>
+  <% } %>
+
+  <form action="/admin/travel/test" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <button class="btn btn-ghost btn-sm" type="submit">发送一条测试请求</button>
+  </form>
+</section>
+
+<script>
+  (function () {
+    var select = document.getElementById('providerSelect');
+    if (!select) return;
+    select.addEventListener('change', function () {
+      var option = select.options[select.selectedIndex];
+      var base = document.getElementById('baseUrlInput');
+      var model = document.getElementById('modelInput');
+      if (option.dataset.base) base.value = option.dataset.base;
+      if (option.dataset.model) model.value = option.dataset.model;
+    });
+  })();
+</script>
+
+<%- include('_bottom') %>

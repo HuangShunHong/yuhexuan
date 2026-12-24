@@ -1,0 +1,82 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page subscribe-page">
+  <div class="container container--narrow">
+    <header class="page-head">
+      <p class="eyebrow">SUBSCRIBE</p>
+      <h1>订阅雨弦轻站</h1>
+      <p class="page-head__sub">不用注册账号，把 RSS 链接放进阅读器，有新文章时自动收到。</p>
+    </header>
+
+    <section class="panel subscribe-card">
+      <div class="subscribe-card__badge" aria-hidden="true">RSS</div>
+      <h2>RSS 订阅</h2>
+      <p>RSS 是一个开放的订阅格式。复制下面的链接，粘贴到 Feedly、Inoreader、NetNewsWire、Follow 等阅读器里，就能像刷朋友圈一样看更新。</p>
+
+      <div class="subscribe-url">
+        <code id="feedUrl"><%= feedUrl %></code>
+        <button class="btn btn-primary btn-sm" type="button" id="copyFeed">复制链接</button>
+      </div>
+
+      <div class="subscribe-actions">
+        <a class="btn btn-ghost btn-sm" href="https://feedly.com/i/subscription/feed/<%= encodeURIComponent(feedUrl) %>" target="_blank" rel="noopener">Feedly 订阅</a>
+        <a class="btn btn-ghost btn-sm" href="https://www.inoreader.com/?add_feed=<%= encodeURIComponent(feedUrl) %>" target="_blank" rel="noopener">Inoreader 订阅</a>
+        <a class="btn btn-ghost btn-sm" href="/rss.xml">直接打开 XML</a>
+      </div>
+
+      <p class="subscribe-note" id="copyHint">也可以把链接发给朋友，或者用手机阅读器扫码添加。</p>
+    </section>
+
+    <section class="subscribe-posts">
+      <div class="panel__head">
+        <h2>最新文章</h2>
+        <a class="text-link" href="/posts">全部文章 →</a>
+      </div>
+      <ul class="subscribe-list">
+        <% posts.forEach(function (post) { %>
+          <li>
+            <a href="/post/<%= encodeURIComponent(post.slug) %>">
+              <strong><%= post.title %></strong>
+              <span><%= h.fmtDate(post.createdAt) %> · <%= h.num(post.views || 0) %> 阅读</span>
+            </a>
+          </li>
+        <% }) %>
+      </ul>
+    </section>
+
+    <p class="map-note">RSS 里只放摘要和原文链接，不追踪阅读行为，也不要求登录。</p>
+  </div>
+</main>
+
+<script>
+  (function () {
+    var button = document.getElementById('copyFeed');
+    var link = document.getElementById('feedUrl');
+    var hint = document.getElementById('copyHint');
+    if (!button || !link) return;
+    button.addEventListener('click', async function () {
+      var text = link.textContent.trim();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          var range = document.createRange();
+          range.selectNodeContents(link);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          document.execCommand('copy');
+          selection.removeAllRanges();
+        }
+        button.textContent = '已复制';
+        if (hint) hint.textContent = '链接已复制，去阅读器里粘贴添加吧。';
+        setTimeout(function () { button.textContent = '复制链接'; }, 1800);
+      } catch (err) {
+        if (hint) hint.textContent = '复制失败，请手动选中上面的链接复制。';
+      }
+    });
+  })();
+</script>
+
+<%- include('partials/footer') %>

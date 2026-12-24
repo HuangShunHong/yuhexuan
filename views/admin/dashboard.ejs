@@ -1,0 +1,104 @@
+<%- include('_top') %>
+
+<div class="stat-grid stat-grid--admin">
+  <article class="stat-card">
+    <span class="stat-card__label">已发布文章</span>
+    <strong class="stat-card__value"><%= h.num(stats.posts) %></strong>
+    <span class="stat-card__meta"><%= stats.drafts %> 篇草稿</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__label">总阅读量</span>
+    <strong class="stat-card__value"><%= h.num(stats.views) %></strong>
+    <span class="stat-card__meta">被看见的次数</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__label">注册用户</span>
+    <strong class="stat-card__value"><%= h.num(stats.users) %></strong>
+    <span class="stat-card__meta">一起写字的人</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-card__label">访问量</span>
+    <strong class="stat-card__value"><%= h.num(stats.visits) %></strong>
+    <span class="stat-card__meta">自开站以来</span>
+  </article>
+</div>
+
+<div class="admin-grid">
+  <section class="panel">
+    <div class="panel__head">
+      <h2>最近文章</h2>
+      <a class="text-link" href="/admin/posts">管理全部</a>
+    </div>
+    <table class="table">
+      <thead><tr><th>标题</th><th>状态</th><th>阅读</th></tr></thead>
+      <tbody>
+        <% recentPosts.forEach(function (post) { %>
+          <tr>
+            <td><a href="/admin/posts/<%= post.id %>/edit"><%= post.title %></a><small class="table__sub"><%= h.fmtDate(post.createdAt) %></small></td>
+            <td><span class="badge <%= post.status === 'published' ? 'badge--ok' : '' %>"><%= post.status === 'published' ? '已发布' : '草稿' %></span></td>
+            <td><%= h.num(post.views || 0) %></td>
+          </tr>
+        <% }) %>
+        <% if (!recentPosts.length) { %><tr><td colspan="3" class="muted">还没有文章。</td></tr><% } %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>最新评论</h2>
+      <a class="text-link" href="/admin/comments">全部</a>
+    </div>
+    <ul class="admin-comments">
+      <% recentComments.forEach(function (comment) { %>
+        <li>
+          <div class="admin-comments__head">
+            <strong><%= comment.authorName %></strong>
+            <time><%= h.timeAgo(comment.createdAt) %></time>
+          </div>
+          <p><%= comment.content %></p>
+          <small>来自《<%= comment.postTitle %>》</small>
+        </li>
+      <% }) %>
+      <% if (!recentComments.length) { %><li class="muted">还没有评论。</li><% } %>
+    </ul>
+  </section>
+</div>
+
+<div class="admin-grid">
+  <section class="panel">
+    <div class="panel__head"><h2>热门文章</h2></div>
+    <table class="table">
+      <thead><tr><th>标题</th><th>阅读</th></tr></thead>
+      <tbody>
+        <% topPosts.forEach(function (post) { %>
+          <tr>
+            <td><a href="/post/<%= post.slug %>" target="_blank" rel="noopener"><%= post.title %></a></td>
+            <td><%= h.num(post.views || 0) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head">
+      <h2>最近的用户</h2>
+      <a class="text-link" href="/admin/users">全部</a>
+    </div>
+    <ul class="user-mini">
+      <% users.forEach(function (item) { %>
+        <li>
+          <span class="avatar avatar-xs avatar-fallback"><%= (item.displayName || item.username).slice(0, 1) %></span>
+          <div>
+            <strong><%= item.displayName || item.username %></strong>
+            <small>@<%= item.username %> · <%= item.role === 'admin' ? '管理员' : '普通用户' %></small>
+          </div>
+          <time><%= h.fmtDate(item.createdAt) %></time>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+
+<%- include('_bottom') %>

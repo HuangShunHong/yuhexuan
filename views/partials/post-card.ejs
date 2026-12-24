@@ -1,0 +1,27 @@
+<article class="post-card">
+  <a class="post-card__cover" href="/post/<%= post.slug %>" aria-hidden="true" tabindex="-1">
+    <% if (post.cover) { %>
+      <img src="<%= post.cover %>" alt="" loading="lazy">
+    <% } else { %>
+      <span class="post-card__glyph"><%= (post.title || '雨').slice(0, 1) %></span>
+    <% } %>
+    <% if (post.pinned) { %><span class="post-card__pin">置顶</span><% } %>
+  </a>
+  <div class="post-card__body">
+    <div class="post-card__meta">
+      <time datetime="<%= post.createdAt %>"><%= h.fmtDate(post.createdAt) %></time>
+      <span class="dot"></span>
+      <span><%= h.readingTime(post.content) %> 分钟</span>
+    </div>
+    <h3 class="post-card__title"><a href="/post/<%= post.slug %>"><%= post.title %></a></h3>
+    <p class="post-card__excerpt"><%= post.summary || h.excerpt(post.content, 88) %></p>
+    <div class="post-card__foot">
+      <div class="post-card__tags">
+        <% (post.tags || []).slice(0, 3).forEach(function (tag) { %>
+          <a class="tag" href="/posts?tag=<%= encodeURIComponent(tag) %>">#<%= tag %></a>
+        <% }) %>
+      </div>
+      <span class="post-card__views"><%= h.num(post.views || 0) %> 阅读</span>
+    </div>
+  </div>
+</article>

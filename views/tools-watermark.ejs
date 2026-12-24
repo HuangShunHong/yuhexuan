@@ -1,0 +1,86 @@
+<%- include('partials/head', { pageStyles: '/css/watermark.css?v=1.2.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page wm-page">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">IMAGE REPAIR</p>
+      <h1>图片修复 · 去水印</h1>
+      <p class="page-head__sub">上传图片，用画笔涂掉水印或杂物，服务端自动填补；还可以选择 2× 高清增强。</p>
+    </header>
+
+    <div class="callout callout--warn wm-warning">
+      <strong>使用前请确认：</strong>仅处理你拥有版权或已获得授权的图片，请勿去除他人作品的版权水印、署名或权利标识。图片会上传到服务器处理，处理完成后临时文件会立即删除。
+    </div>
+
+    <section class="panel wm-panel">
+      <div class="wm-drop" id="wmDrop">
+        <input type="file" id="wmFile" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="wm-drop__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="m5 17 4.5-4 3 2.5 2.5-2 4 3.5"/></svg>
+        </div>
+        <h2>选择一张图片</h2>
+        <p>支持 JPG / PNG / WebP，建议不超过 8MB；大图会自动缩小到适合处理的尺寸。</p>
+        <button class="btn btn-primary" type="button" id="wmChoose">选择图片</button>
+        <p class="wm-drop__hint">也可以把图片拖到这里</p>
+      </div>
+
+      <div class="wm-editor" id="wmEditor" hidden>
+        <div class="wm-canvas-wrap" id="wmWrap">
+          <canvas id="wmImage" aria-label="待修复图片"></canvas>
+          <canvas id="wmMask" aria-label="涂抹区域"></canvas>
+        </div>
+
+        <div class="wm-toolbar">
+          <label class="wm-brush">
+            <span>画笔大小</span>
+            <input type="range" id="wmBrush" min="10" max="80" value="28">
+          </label>
+          <button class="btn btn-ghost btn-sm" type="button" id="wmUndo">撤销</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="wmClear">清空涂抹</button>
+          <span class="wm-toolbar__hint">在图片上按住拖动，涂满水印位置</span>
+        </div>
+
+        <div class="wm-options">
+          <label class="wm-option">
+            <input type="radio" name="wmMode" value="clean" checked>
+            <span><strong>仅去除水印</strong><small>保持原图尺寸，只填补涂抹区域</small></span>
+          </label>
+          <label class="wm-option">
+            <input type="radio" name="wmMode" value="enhance">
+            <span><strong>去水印 + 高清增强</strong><small>2× 放大、锐化和轻量对比度增强</small></span>
+          </label>
+        </div>
+
+        <label class="wm-confirm">
+          <input type="checkbox" id="wmConfirm">
+          <span>我确认拥有这张图片的版权，或已获得版权方授权处理。</span>
+        </label>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="button" id="wmProcess">开始处理</button>
+          <span class="wm-status" id="wmStatus" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="wm-result" id="wmResult" hidden>
+        <div class="wm-result__head">
+          <h2>处理完成</h2>
+          <span class="hint" id="wmResultMeta"></span>
+        </div>
+        <div class="wm-result__frame">
+          <img id="wmResultImg" alt="修复后的图片">
+        </div>
+        <div class="wm-result__actions">
+          <a class="btn btn-primary" id="wmDownload" download="watermark-clean.jpg" href="#">下载图片</a>
+          <button class="btn btn-ghost" type="button" id="wmAgain">再处理一张</button>
+        </div>
+        <p class="hint">如果水印边缘还有残留，可以再涂一次、加大画笔范围后重新处理。</p>
+      </div>
+    </section>
+
+    <p class="map-note">图片修复由服务器上的 OpenCV 完成，上传的临时文件处理完即删除；本站不保留原图和处理结果。</p>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,95 @@
+<%- include('partials/head', { bodyClass: 'page-home page-posts', pageStyles: '/css/home.css?v=1.2.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="home-v3">
+  <section class="pp-head">
+    <div class="container">
+      <div class="hv3-eyebrow">
+        <span class="hv3-eyebrow__tag">文章</span>
+        <span class="hv3-eyebrow__line" aria-hidden="true"></span>
+        <span>共 <%= result.total %> 篇，慢慢翻</span>
+      </div>
+      <h1 class="pp-title"><%= title %></h1>
+      <p class="pp-sub">写下来的东西都在这里。没有分类目录，按时间排。</p>
+
+      <%
+        var baseParams = [];
+        if (q) baseParams.push('q=' + encodeURIComponent(q));
+        if (tag) baseParams.push('tag=' + encodeURIComponent(tag));
+        function sortHref(value) { return '/posts?' + baseParams.concat('sort=' + value).join('&'); }
+      %>
+
+      <div class="pp-tools">
+        <form class="pp-search" action="/posts" method="get" role="search">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <input type="search" name="q" value="<%= q %>" placeholder="搜标题、内容或标签…" aria-label="搜索">
+          <% if (tag) { %><input type="hidden" name="tag" value="<%= tag %>"><% } %>
+          <% if (sort !== 'new') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
+          <button type="submit">搜索</button>
+        </form>
+
+        <div class="pp-sort" role="group" aria-label="文章排序">
+          <span>排序</span>
+          <a class="<%= sort === 'new' ? 'is-active' : '' %>" href="<%= sortHref('new') %>">最新</a>
+          <a class="<%= sort === 'hot' ? 'is-active' : '' %>" href="<%= sortHref('hot') %>">最热</a>
+          <a class="<%= sort === 'old' ? 'is-active' : '' %>" href="<%= sortHref('old') %>">最早</a>
+        </div>
+
+        <a class="pp-random" href="/random">随便翻一篇 <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="pp-tags">
+        <span>标签</span>
+        <a class="<%= !tag ? 'is-active' : '' %>" href="/posts<%= sort !== 'new' ? '?sort=' + sort : '' %>">全部</a>
+        <% tags.forEach(function (item) { %>
+          <a class="<%= tag === item.name ? 'is-active' : '' %>" href="/posts?tag=<%= encodeURIComponent(item.name) %><%= sort !== 'new' ? '&sort=' + sort : '' %>">
+            <%= item.name %><em><%= item.count %></em>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="hv3-section pp-list">
+    <div class="container">
+      <% if (result.posts.length) { %>
+        <div class="hv3-post-list">
+          <% result.posts.forEach(function (post) { %>
+            <% var parts = h.fmtDate(post.createdAt).split('-'); %>
+            <article class="hv3-post">
+              <div class="hv3-post__date">
+                <strong><%= parts[1] %>.<%= parts[2] %></strong>
+                <span><%= parts[0] %></span>
+              </div>
+              <div class="hv3-post__body">
+                <h3>
+                  <% if (post.pinned) { %><span class="pp-pin">置顶</span><% } %>
+                  <a href="/post/<%= encodeURIComponent(post.slug) %>"><%= post.title %></a>
+                </h3>
+                <p><%= post.summary || h.excerpt(post.content, 120) %></p>
+                <div class="hv3-post__meta">
+                  <% (post.tags || []).slice(0, 3).forEach(function (tag) { %>
+                    <a class="hv3-post__tag" href="/posts?tag=<%= encodeURIComponent(tag) %>">#<%= tag %></a>
+                  <% }) %>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span><%= h.readingTime(post.content) %> 分钟</span>
+                  <span class="sep" aria-hidden="true">·</span>
+                  <span><%= h.num(post.views || 0) %> 阅读</span>
+                </div>
+              </div>
+              <a class="hv3-post__arrow" href="/post/<%= encodeURIComponent(post.slug) %>" aria-label="读《<%= post.title %>》" tabindex="-1" aria-hidden="true">↗</a>
+            </article>
+          <% }) %>
+        </div>
+        <%- include('partials/pagination') %>
+      <% } else { %>
+        <div class="empty-state">
+          <p>没有找到符合条件的文章。</p>
+          <a class="btn btn-ghost btn-sm" href="/posts">看看全部</a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

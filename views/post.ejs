@@ -1,0 +1,145 @@
+<% var description = post.summary || h.excerpt(post.content, 120); %>
+<%- include('partials/head', { description: description, bodyClass: 'page-home page-article', pageStyles: '/css/home.css?v=1.2.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page article-page">
+  <div class="container article-container">
+    <header class="article-head">
+      <div class="article-head__tags">
+        <% (post.tags || []).forEach(function (tag) { %>
+          <a class="tag" href="/posts?tag=<%= encodeURIComponent(tag) %>">#<%= tag %></a>
+        <% }) %>
+        <% if (post.status !== 'published') { %><span class="badge badge--warn">草稿</span><% } %>
+      </div>
+
+      <h1 class="article-title"><%= post.title %></h1>
+      <% if (post.summary) { %><p class="article-summary"><%= post.summary %></p><% } %>
+
+      <div class="article-meta">
+        <span class="article-meta__author">
+          <img class="avatar avatar-xs" src="/img/avatar.png" alt="">
+          <span><%= post.authorName || site.siteName %></span>
+        </span>
+        <span class="dot"></span>
+        <time datetime="<%= post.createdAt %>"><%= h.fmtDate(post.createdAt) %></time>
+        <span class="dot"></span>
+        <span><%= h.readingTime(post.content) %> 分钟阅读</span>
+        <span class="dot"></span>
+        <span><%= h.num(post.views || 0) %> 次阅读</span>
+      </div>
+    </header>
+
+    <% if (post.cover) { %>
+      <figure class="article-cover"><img src="<%= post.cover %>" alt="<%= post.title %>"></figure>
+    <% } %>
+
+    <div class="article-layout">
+      <article class="prose" id="articleBody">
+        <%- html %>
+      </article>
+
+      <% if (toc.length > 2) { %>
+        <aside class="article-aside">
+          <div class="toc">
+            <p class="toc__title">目录</p>
+            <nav class="toc__nav">
+              <% toc.forEach(function (item) { %>
+                <a class="toc__link toc__link--h<%= item.level %>" href="#<%= item.id %>"><%= item.text %></a>
+              <% }) %>
+            </nav>
+          </div>
+        </aside>
+      <% } %>
+    </div>
+
+    <footer class="article-foot">
+      <div class="article-foot__tags">
+        <% (post.tags || []).forEach(function (tag) { %>
+          <a class="tag" href="/posts?tag=<%= encodeURIComponent(tag) %>">#<%= tag %></a>
+        <% }) %>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" data-copy-link>复制链接</button>
+    </footer>
+
+    <nav class="article-nav" aria-label="上下篇">
+      <% if (prev) { %>
+        <a class="article-nav__item" href="/post/<%= prev.slug %>">
+          <small>← 更早</small>
+          <strong><%= prev.title %></strong>
+        </a>
+      <% } else { %><span></span><% } %>
+      <% if (next) { %>
+        <a class="article-nav__item article-nav__item--next" href="/post/<%= next.slug %>">
+          <small>更新 →</small>
+          <strong><%= next.title %></strong>
+        </a>
+      <% } %>
+    </nav>
+
+    <section class="comments" id="comments">
+      <div class="comments__head">
+        <h2>评论<span><%= comments.length %></span></h2>
+        <p>说点什么，我都能看到。</p>
+      </div>
+
+      <% if (comments.length) { %>
+        <ul class="comment-list">
+          <% comments.forEach(function (comment) { %>
+            <li class="comment">
+              <% if (comment.authorAvatar) { %>
+                <img class="avatar avatar-sm" src="<%= comment.authorAvatar %>" alt="">
+              <% } else { %>
+                <span class="avatar avatar-sm avatar-fallback"><%= (comment.authorName || '客').slice(0, 1) %></span>
+              <% } %>
+              <div class="comment__body">
+                <div class="comment__head">
+                  <strong><%= comment.authorName %></strong>
+                  <time datetime="<%= comment.createdAt %>"><%= h.timeAgo(comment.createdAt) %></time>
+                </div>
+                <p><%= comment.content %></p>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <p class="comments__empty">还没有评论，来坐第一排吧。</p>
+      <% } %>
+
+      <% if (user) { %>
+        <form class="comment-form" action="/post/<%= post.slug %>/comments" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <textarea name="content" rows="4" minlength="2" maxlength="1000" placeholder="写点什么…（2–1000 字）" required></textarea>
+          <div class="comment-form__foot">
+            <span class="hint">以 <strong><%= user.displayName || user.username %></strong> 的身份留言</span>
+            <button class="btn btn-primary btn-sm" type="submit">发表评论</button>
+          </div>
+        </form>
+      <% } else { %>
+        <div class="callout">
+          <p><a href="/login?next=<%= encodeURIComponent('/post/' + post.slug) %>">登录</a> 后就可以留言啦。</p>
+        </div>
+      <% } %>
+    </section>
+
+    <% if (related.length) { %>
+      <section class="related article-related">
+        <div class="section-head section-head--sm">
+          <h2>你可能还想读</h2>
+        </div>
+        <div class="article-related__list">
+          <% related.forEach(function (item) { %>
+            <% var rp = h.fmtDate(item.createdAt).split('-'); %>
+            <a class="article-related__item" href="/post/<%= encodeURIComponent(item.slug) %>">
+              <span class="article-related__date"><%= rp[1] %>.<%= rp[2] %></span>
+              <span class="article-related__title"><%= item.title %></span>
+              <span class="article-related__arrow" aria-hidden="true">↗</span>
+            </a>
+          <% }) %>
+        </div>
+      </section>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>
+

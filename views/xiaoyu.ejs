@@ -1,0 +1,86 @@
+<%- include('partials/head', { bodyClass: 'xiaoyu-page', pageStyles: '/css/xiaoyu.css?v=1.3.0' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="xy-page">
+  <div class="xy-intro">
+    <div class="xy-intro__text">
+      <p class="xy-eyebrow">SITE RAG · 站内资料检索</p>
+      <h1>智能小雨 <span class="xy-badge">🌧️</span></h1>
+      <p class="xy-sub">雨弦轻站的站内检索助手。你提的每个问题都先在站内找答案，只回复本站收录的文章、说明、路线与法条资料并附出处；没收录就直接说明没找到。</p>
+    </div>
+    <div class="xy-capabilities" aria-label="小雨可用的工具">
+      <% tools.forEach(function (tool) { %>
+        <span class="xy-cap" title="<%= tool.name %>"><%= tool.desc %></span>
+      <% }) %>
+    </div>
+  </div>
+
+  <% if (!canUse) { %>
+    <div class="xy-gate">
+      <span class="xy-gate__icon">🔒</span>
+      <div><strong>游客只能看看哦。</strong> 登录后才能和小雨对话、保存会话记录。</div>
+      <a class="btn btn-primary btn-sm" href="/login?next=%2Fxiaoyu">去登录 →</a>
+    </div>
+  <% } %>
+
+  <div class="xy-app" id="xyApp" data-can-use="<%= canUse ? '1' : '0' %>" data-name="<%= displayName %>">
+    <div class="xy-scrim" id="xyScrim"></div>
+
+    <aside class="xy-sidebar" id="xySidebar">
+      <div class="xy-sb-top">
+        <div class="xy-brand">
+          <span class="xy-glyph">🌧️</span>
+          <b>智能小雨</b>
+          <small id="xyVer">agent</small>
+        </div>
+        <button class="xy-newbtn" id="xyNew" type="button">＋ 新对话 <kbd>Ctrl K</kbd></button>
+        <input class="xy-search" id="xySearch" type="search" placeholder="搜索对话内容…" aria-label="搜索对话">
+      </div>
+      <div class="xy-threads" id="xyThreads"></div>
+      <div class="xy-sb-foot"><span class="xy-dot"></span><span id="xyFoot">ready</span></div>
+    </aside>
+
+    <section class="xy-main">
+      <header class="xy-bar">
+        <button class="xy-iconbtn xy-menu-btn" id="xyMenuBtn" type="button" aria-label="对话列表">☰</button>
+        <div class="xy-title" id="xyTitle">新对话</div>
+        <div class="xy-chips">
+          <span class="xy-chip" id="xyChipModel"><%= model %></span>
+          <span class="xy-chip xy-chip--ok" id="xyChipMe"><%= canUse ? displayName : '游客' %></span>
+        </div>
+        <button class="xy-iconbtn" id="xyMore" type="button" title="更多" aria-label="更多">⋯</button>
+      </header>
+
+      <div class="xy-menu" id="xyMenuPanel">
+        <button type="button" id="xyMiNew">＋ 新对话</button>
+        <button type="button" id="xyMiExport">⬇️ 导出 Markdown</button>
+        <button type="button" id="xyMiTheme">🎨 外观</button>
+      </div>
+
+      <div class="xy-theme" id="xyThemePanel">
+        <h4>聊天背景</h4>
+        <div class="xy-theme-grid" id="xyThemeGrid"></div>
+      </div>
+
+      <div class="xy-thread" id="xyThread">
+        <div class="xy-wrap" id="xyMessages"></div>
+      </div>
+
+      <form class="xy-composer" id="xyComposer">
+        <div class="xy-cwrap">
+          <div class="xy-field">
+            <span class="xy-pfx">›</span>
+            <textarea id="xyInput" rows="1" placeholder="<%= canUse ? '问小雨点什么…（Enter 发送 / Shift+Enter 换行）' : '登录后可对话' %>" <%= canUse ? '' : 'disabled' %>></textarea>
+            <button class="xy-send" id="xySend" type="submit" title="发送" <%= canUse ? '' : 'disabled' %>>↑</button>
+          </div>
+          <div class="xy-hint">
+            <span id="xyStatus"><%= canUse ? 'ready' : '需要登录' %></span>
+            <span class="xy-hint__right">Enter 发送 · Shift+Enter 换行 · 数据保存在本站</span>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<%- include('partials/footer', { pageScript: '/js/xiaoyu.js' }) %>

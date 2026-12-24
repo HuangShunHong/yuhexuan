@@ -1,0 +1,63 @@
+﻿<%- include('partials/head', { pageStyles: '/vendor/leaflet/leaflet.css' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page map-page">
+  <div class="container">
+    <header class="page-head">
+      <p class="eyebrow">TRAVEL MAP</p>
+      <h1>旅行地图</h1>
+      <p class="page-head__sub">收录 <strong>1943</strong> 个 5A / 4A / 3A 景区，其中 5A 413 个、4A 570 个。按省份、城市和等级筛选，点地图上的点看详情。</p>
+      <nav class="planner-nav" aria-label="旅行板块导航">
+        <a href="/travel">路线与交通规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/planner">景点行程规划</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/map" class="is-current">旅行地图</a>
+        <span class="planner-nav__sep">·</span>
+        <a href="/travel/areas">行政区划</a>
+      </nav>
+    </header>
+
+    <div class="map-shell">
+      <aside class="map-side">
+        <div class="map-side__tools">
+          <label class="map-search">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="mapSearch" type="search" placeholder="搜索景区、城市、区县…" autocomplete="off">
+          </label>
+          <div class="map-selects">
+            <select id="mapProvince" class="select select--sm" aria-label="按省份筛选">
+              <option value="all">全部省份</option>
+            </select>
+            <select id="mapCity" class="select select--sm" aria-label="按城市筛选">
+              <option value="all">全部城市</option>
+            </select>
+          </div>
+          <div class="map-levels" id="mapLevels" role="group" aria-label="按景区等级筛选">
+            <button type="button" data-level="all" class="is-active">全部</button>
+            <button type="button" data-level="5A">5A</button>
+            <button type="button" data-level="4A">4A</button>
+            <button type="button" data-level="3A">3A</button>
+          </div>
+        </div>
+        <div class="map-side__meta">
+          <span id="mapCount">加载中…</span>
+          <span class="hint">GCJ-02</span>
+        </div>
+        <ul class="map-list" id="mapList"></ul>
+      </aside>
+
+      <div class="map-canvas">
+        <div id="chinaMap"></div>
+        <div class="map-loading" id="mapLoading">正在加载地图…</div>
+      </div>
+    </div>
+
+    <p class="map-note">
+      底图 © 高德地图 · 景区数据来自公开 A 级景区整理（5A/4A/3A）· 省/市/县/镇四级区划见「行政区划」页 · 商用需取得授权并办理审图号。
+    </p>
+  </div>
+</main>
+
+<%- include('partials/footer', { pageScripts: ['/vendor/leaflet/leaflet.js', '/js/travel-map.js?v=3.2.0'] }) %>
+

@@ -1,0 +1,390 @@
+<%- include('partials/head', { bodyClass: 'page-orbit', pageStyles: '/css/orbit.css?v=2.2.0', title: site.siteName, description: site.description }) %>
+<%- include('partials/flash') %>
+<main id="main" class="orbit">
+<!-- ============ 顶部导航 ============ -->
+<nav class="orbit-nav" data-nav>
+  <a class="orbit-brand" href="/" aria-label="<%= site.siteName %> 首页">
+    <svg class="orbit-brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <rect x="6.5" y="4.5" width="27" height="31" rx="5" stroke="#2563eb" stroke-width="1.6"/>
+      <path d="M12.5 13h15M12.5 19.5h15M12.5 26h9" stroke="#2563eb" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="27.5" cy="26" r="2.2" fill="#0f9b8e"/>
+    </svg>
+    <span>
+      <span class="orbit-brand__name"><%= site.siteName %></span>
+      <span class="orbit-brand__sub">自留地</span>
+    </span>
+  </a>
+
+  <ul class="orbit-nav__links">
+    <li><a href="/" class="is-active">首页</a></li>
+    <li><a href="/posts">文章</a></li>
+    <li><a href="/archive">归档</a></li>
+    <li><a href="/tags">标签</a></li>
+    <li><a href="/guestbook">留言</a></li>
+    <li><a href="/travel">旅行</a></li>
+    <li><a href="/legal">法律咨询</a></li>
+    <li><a href="/xiaoyu">小雨</a></li>
+    <li><a href="/ruankao">软考</a></li>
+    <li><a href="/tools">小工具</a></li>
+    <li><a href="/about">关于</a></li>
+  </ul>
+
+<% if (user) { %><a class="orbit-nav__account" href="/profile" title="个人资料"><%= (user.displayName || user.username).slice(0, 1) %></a><% } else { %><a class="orbit-nav__account orbit-nav__account--ghost" href="/login">登录</a><% } %>
+
+  <button class="orbit-nav__burger" type="button" data-burger aria-label="展开菜单" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</nav>
+
+<div class="orbit-atmo" data-atmo></div>
+
+<!-- ============ 首屏：站点标题 + 搜索 ============ -->
+<header class="orbit-hero" id="top">
+  <div class="orbit-hero__scrim"></div>
+
+  <div class="orbit-hero__inner">
+    <div class="orbit-shell">
+      <p class="orbit-hero__eyebrow"><%= site.heroKicker %></p>
+      <h1 class="orbit-hero__title orbit-hero__title--site"><%= site.heroTitle %></h1>
+      <p class="orbit-hero__lede"><%= site.description %></p>
+
+      <form class="orbit-search" id="homeSearch" action="/posts" method="get">
+        <div class="orbit-search__scope" id="homeScopeWrap">
+          <button class="orbit-search__scope-btn" type="button" id="homeScopeBtn" aria-haspopup="listbox" aria-expanded="false">
+            <span id="homeScopeLabel">文章</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="orbit-search__menu" id="homeScopeMenu" role="listbox" aria-label="搜索范围" hidden>
+            <button class="orbit-search__option is-active" type="button" data-scope="posts" role="option" aria-selected="true">
+              <span>文章</span><small>标题、摘要与正文</small>
+            </button>
+            <button class="orbit-search__option" type="button" data-scope="tag" role="option" aria-selected="false">
+              <span>标签</span><small>按标签名筛选文章</small>
+            </button>
+            <button class="orbit-search__option" type="button" data-scope="legal" role="option" aria-selected="false">
+              <span>法律</span><small>法条与法律问题</small>
+            </button>
+          </div>
+          <input type="hidden" name="scope" id="homeScopeInput" value="posts">
+        </div>
+        <input type="search" id="homeSearchInput" name="q" placeholder="搜索文章、标签，或输入一句话…" autocomplete="off" aria-label="搜索关键词">
+        <button class="orbit-search__submit" type="submit" aria-label="搜索">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+        </button>
+      </form>
+
+      <div class="orbit-hero__stats">
+        <div class="orbit-hero__stat"><b><%= h.num(stats.posts) %></b><span>篇文章</span></div>
+        <div class="orbit-hero__stat"><b><%= h.num(stats.tags) %></b><span>个标签</span></div>
+        <div class="orbit-hero__stat"><b><%= h.num(site.stats.visits) %></b><span>次来访</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div data-journey>
+
+  <nav class="orbit-tabs" aria-label="首页栏目">
+    <div class="orbit-shell orbit-tabs__inner">
+      <a href="/posts" class="is-active">文章</a>
+      <a href="/archive">归档</a>
+      <a href="/tags">标签</a>
+      <a href="/travel">旅行</a>
+      <a href="/legal">法律咨询</a>
+      <a href="/tools">小工具</a>
+      <a href="/guestbook">留言</a>
+    </div>
+  </nav>
+
+  <!-- ============ 01 最新文章 ============ -->
+  <section class="orbit-section" id="posts">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">01 — WRITING</p>
+          <h2 class="orbit-head__title">最新文章<small>最近写下的几篇</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          <a class="orbit-more" href="/posts">全部文章 <span aria-hidden="true">→</span></a>
+        </p>
+      </div>
+
+      <% if (posts.length) { %>
+        <div class="orbit-posts">
+          <% posts.forEach(function (post) { %>
+            <article class="orbit-post orbit-reveal">
+              <div class="orbit-post__meta">
+                <b><%= h.fmtDate(post.createdAt).slice(5) %></b>
+                <span><%= h.fmtDate(post.createdAt).slice(0, 4) %> · <%= h.readingTime(post.content) %> 分钟</span>
+              </div>
+              <div class="orbit-post__body">
+                <h3 class="orbit-post__title"><a href="/post/<%= encodeURIComponent(post.slug) %>"><%= post.title %></a></h3>
+                <p class="orbit-post__excerpt"><%= post.summary || h.excerpt(post.content, 86) %></p>
+                <div class="orbit-post__foot">
+                  <div class="orbit-post__tags">
+                    <% (post.tags || []).slice(0, 3).forEach(function (tag) { %>
+                      <a class="orbit-tag" href="/posts?tag=<%= encodeURIComponent(tag) %>">#<%= tag %></a>
+                    <% }) %>
+                  </div>
+                  <span class="orbit-post__views"><%= h.num(post.views || 0) %> 阅读</span>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="orbit-empty">
+          <p class="orbit-empty__glyph">☾</p>
+          <p>还没有文章，去后台写下第一篇吧。</p>
+          <% if (user && user.role === 'admin') { %><a class="orbit-more" href="/admin/posts/new">写第一篇 →</a><% } %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- ============ 02 常用入口 ============ -->
+  <section class="orbit-section orbit-section--tight" id="entries">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">02 — ENTRIES</p>
+          <h2 class="orbit-head__title">常用入口<small>写点、记点、走远一点</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          账本记一笔，旅行排个行程，法律问题先查依据，零碎小事交给小工具。
+        </p>
+      </div>
+
+      <div class="orbit-entries">
+        <a class="orbit-entry orbit-reveal" href="<%= user ? '/ledger' : '/login?next=%2Fledger' %>">
+          <span class="orbit-entry__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7 15h4"/></svg>
+          </span>
+          <strong>生活账本</strong>
+          <small><%= user ? '记一笔，看看这个月' : '登录后记一笔' %></small>
+        </a>
+        <a class="orbit-entry orbit-reveal" href="<%= user ? '/travel' : '/login?next=%2Ftravel' %>">
+          <span class="orbit-entry__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 18-8-8-3-3-8z"/><path d="m10 9 5 5"/></svg>
+          </span>
+          <strong>AI 旅行</strong>
+          <small>按天生成行程</small>
+        </a>
+        <a class="orbit-entry orbit-reveal" href="/legal">
+          <span class="orbit-entry__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M7 7l-3 6h6L7 7ZM17 7l-3 6h6l-3-6Z"/><path d="M8 21h8"/></svg>
+          </span>
+          <strong>法律咨询</strong>
+          <small>查法条，先看依据</small>
+        </a>
+        <a class="orbit-entry orbit-reveal" href="/tools">
+          <span class="orbit-entry__icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.8 2.8-2.5-2.5 2.8-2.8Z"/></svg>
+          </span>
+          <strong>小工具</strong>
+          <small>计算、计时、图片修复</small>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 标签与留言 ============ -->
+  <section class="orbit-section" id="tags">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">03 — TAGS &amp; GUESTBOOK</p>
+          <h2 class="orbit-head__title">常写的标签<small>和留言板上最近的话</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          标签是这座小站的目录，留言板是它的门口 —— 两边都随时欢迎你。
+        </p>
+      </div>
+
+      <div class="orbit-lower">
+        <div class="orbit-panel orbit-reveal" id="tagpanel">
+          <div class="orbit-panel__head">
+            <h3>常写的标签</h3>
+            <a class="orbit-more" href="/tags">全部标签</a>
+          </div>
+          <% if (tags.length) { %>
+            <div class="orbit-cloud">
+              <% tags.forEach(function (tag) { %>
+                <a class="orbit-tag orbit-tag--cloud" href="/posts?tag=<%= encodeURIComponent(tag.name) %>">#<%= tag.name %><span><%= tag.count %></span></a>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p class="orbit-empty">还没有标签。</p>
+          <% } %>
+        </div>
+
+        <div class="orbit-panel orbit-reveal" id="guestbook">
+          <div class="orbit-panel__head">
+            <h3>最近的留言</h3>
+            <a class="orbit-more" href="/guestbook">去留言板</a>
+          </div>
+          <% if (messages.length) { %>
+            <ul class="orbit-msgs">
+              <% messages.forEach(function (message) { %>
+                <% var displayName = message.anonymous ? '匿名' : message.name; %>
+                <li>
+                  <span class="orbit-msgs__avatar"><%= displayName.slice(0, 1) %></span>
+                  <div>
+                    <p><%= message.content %></p>
+                    <small><%= displayName %> · <%= h.timeAgo(message.createdAt) %></small>
+                  </div>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <p class="orbit-empty">还没有人留言，来坐第一排吧。</p>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ 页脚 ============ -->
+<footer class="orbit-footer">
+  <div class="orbit-shell">
+    <div class="orbit-footer__grid">
+      <div class="orbit-footer__brand">
+        <a class="orbit-brand" href="/">
+          <svg class="orbit-brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18.5" stroke="#52a8ff" stroke-opacity="0.35"/>
+            <path d="M2.5 24.5c6-1.6 11.5-2.2 17.5-2.2s11.5.6 17.5 2.2" stroke="#52a8ff" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M4.5 29c5.3-1.3 10.2-1.9 15.5-1.9S30.2 27.7 35.5 29" stroke="#ff9b4d" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="26" cy="11" r="1.7" fill="#a9dcff"/>
+          </svg>
+          <span>
+            <span class="orbit-brand__name"><%= site.siteName %></span>
+            <span class="orbit-brand__sub">自留地</span>
+          </span>
+        </a>
+        <p><%= site.description %></p>
+        <p class="orbit-footer__credit">
+          首屏与页面图像来自 NASA Image Library（公有领域）与 Unsplash，仅用于视觉呈现。
+        </p>
+      </div>
+
+      <div>
+        <h4>栏目</h4>
+        <ul>
+          <li><a href="/posts">全部文章</a></li>
+          <li><a href="/archive">归档</a></li>
+          <li><a href="/tags">标签</a></li>
+          <li><a href="/guestbook">留言板</a></li>
+          <li><a href="/travel">旅行</a></li>
+          <li><a href="/legal">法律咨询</a></li>
+          <li><a href="/xiaoyu">智能小雨</a></li>
+          <li><a href="/tools">小工具</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>订阅</h4>
+        <ul>
+          <li><a href="/ruankao">软考</a></li>
+          <li><a href="/subscribe">RSS 订阅</a></li>
+          <li><a href="/sitemap">站点地图</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>关于</h4>
+        <ul>
+          <li><a href="/about">关于我</a></li>
+          <li><a href="/about">关于这个站</a></li>
+          <li><a href="/ledger">生活账本</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="orbit-footer__bottom">
+      <span>© <%= year %> <%= site.siteName %></span>
+      <div class="orbit-footer__legal">
+        <% if (site.icp) { %><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener"><%= site.icp %></a><% } %>
+        <% if (site.police) { %><a class="footer-police" href="https://beian.mps.gov.cn/#/query/webSearch?code=<%= site.policeCode || '' %>" target="_blank" rel="noopener"><img src="/img/gongan.png" alt="" width="16" height="16"><%= site.police %></a><% } %>
+      </div>
+      <span>手写于自家服务器 · 不追踪、无广告</span>
+    </div>
+  </div>
+</footer>
+
+</main>
+
+<script>
+  (function () {
+    var form = document.getElementById('homeSearch');
+    var wrap = document.getElementById('homeScopeWrap');
+    var button = document.getElementById('homeScopeBtn');
+    var menu = document.getElementById('homeScopeMenu');
+    var label = document.getElementById('homeScopeLabel');
+    var scopeInput = document.getElementById('homeScopeInput');
+    var input = document.getElementById('homeSearchInput');
+    if (!form || !wrap || !button || !menu || !label || !scopeInput || !input) return;
+
+    var modes = {
+      posts: { action: '/posts', name: 'q', label: '文章', placeholder: '搜索文章、标签，或输入一句话…' },
+      tag: { action: '/posts', name: 'tag', label: '标签', placeholder: '输入标签名，比如：随笔、生活…' },
+      legal: { action: '/legal', name: 'q', label: '法律', placeholder: '输入法律问题，比如：试用期最长多久…' }
+    };
+
+    function closeMenu() {
+      menu.hidden = true;
+      wrap.classList.remove('is-open');
+      button.setAttribute('aria-expanded', 'false');
+    }
+
+    function openMenu() {
+      menu.hidden = false;
+      wrap.classList.add('is-open');
+      button.setAttribute('aria-expanded', 'true');
+    }
+
+    function setScope(value) {
+      var mode = modes[value] || modes.posts;
+      scopeInput.value = value in modes ? value : 'posts';
+      label.textContent = mode.label;
+      form.action = mode.action;
+      input.name = mode.name;
+      input.placeholder = mode.placeholder;
+      Array.prototype.forEach.call(menu.querySelectorAll('[data-scope]'), function (option) {
+        var active = option.getAttribute('data-scope') === scopeInput.value;
+        option.classList.toggle('is-active', active);
+        option.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      closeMenu();
+    }
+
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (menu.hidden) openMenu();
+      else closeMenu();
+    });
+
+    menu.addEventListener('click', function (event) {
+      var option = event.target.closest('[data-scope]');
+      if (!option) return;
+      setScope(option.getAttribute('data-scope'));
+      input.focus();
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!wrap.contains(event.target)) closeMenu();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeMenu();
+    });
+
+    form.addEventListener('submit', closeMenu);
+    setScope('posts');
+  })();
+</script>
+<script src="/js/orbit.js?v=2.0.0" defer></script>
+<script src="/js/app.js?v=1.7.0" defer></script>
+</body>
+</html>

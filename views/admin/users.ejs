@@ -1,0 +1,99 @@
+<%- include('_top') %>
+
+<section class="panel">
+  <div class="panel__head">
+    <div>
+      <h2>用户 <span class="muted"><%= users.length %></span></h2>
+      <p class="hint">停用后该账号将无法登录</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="/admin/notifications">发送通知</a>
+  </div>
+
+  <table class="table table--users">
+    <thead>
+      <tr><th>用户</th><th>角色</th><th>注册时间</th><th>状态</th><th>备注</th><th class="table__actions">操作</th></tr>
+    </thead>
+    <tbody>
+      <% users.forEach(function (item) { %>
+        <tr>
+          <td>
+            <div class="table__user">
+              <% if (item.avatar) { %>
+                <img class="avatar avatar-xs" src="<%= item.avatar %>" alt="">
+              <% } else { %>
+                <span class="avatar avatar-xs avatar-fallback"><%= (item.displayName || item.username).slice(0, 1) %></span>
+              <% } %>
+              <div>
+                <strong><%= item.displayName || item.username %></strong>
+                <small>@<%= item.username %></small>
+              </div>
+            </div>
+          </td>
+          <td>
+            <% if (item.id === user.id) { %>
+              <span class="badge badge--ok">站长</span>
+            <% } else { %>
+              <form action="/admin/users/<%= item.id %>" method="post" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="action" value="role">
+                <select name="role" class="select select--sm" onchange="this.form.submit()">
+                  <option value="user" <%= item.role !== 'admin' ? 'selected' : '' %>>普通用户</option>
+                  <option value="admin" <%= item.role === 'admin' ? 'selected' : '' %>>管理员</option>
+                </select>
+              </form>
+            <% } %>
+          </td>
+          <td class="nowrap"><%= h.fmtDate(item.createdAt) %></td>
+          <td>
+            <span class="badge <%= item.disabled ? 'badge--off' : 'badge--ok' %>"><%= item.disabled ? '已停用' : '正常' %></span>
+          </td>
+          <td class="table__note">
+            <% if (item.adminNote) { %><span class="user-note" title="<%= item.adminNote %>"><%= item.adminNote %></span><% } else { %><span class="muted">—</span><% } %>
+            <button type="button" class="text-link js-user-note" data-id="<%= item.id %>" data-name="<%= item.displayName || item.username %>" data-note="<%= item.adminNote || '' %>"><%= item.adminNote ? '编辑' : '添加' %></button>
+          </td>
+          <td class="table__actions">
+            <a class="btn btn-ghost btn-xs" href="/admin/ledger?user=<%= item.id %>">记账</a>
+            <% if (item.id !== user.id) { %>
+              <form action="/admin/users/<%= item.id %>" method="post" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="action" value="toggle">
+                <button class="btn btn-ghost btn-xs" type="submit"><%= item.disabled ? '启用' : '停用' %></button>
+              </form>
+              <form action="/admin/users/<%= item.id %>" method="post" class="inline-form" data-confirm="确定删除用户 <%= item.username %> 吗？TA 的账单不会被删除，但将无法再登录。">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <input type="hidden" name="action" value="delete">
+                <button class="btn btn-danger btn-xs" type="submit">删除</button>
+              </form>
+            <% } else { %>
+              <span class="muted">当前账号</span>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</section>
+
+<div class="modal" id="noteModal" hidden>
+  <div class="modal__backdrop" data-close-note></div>
+  <div class="modal__card modal__card--sm">
+    <div class="modal__head">
+      <h2>备注：<span id="noteUserName"></span></h2>
+      <button type="button" class="modal__close" data-close-note aria-label="关闭">×</button>
+    </div>
+    <form class="form" id="noteForm" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="action" value="note">
+      <label class="field">
+        <span>管理员备注 <em>仅后台可见</em></span>
+        <textarea name="note" id="noteInput" rows="4" maxlength="300" placeholder="比如：这是站长的朋友、经常投稿、需要重点关注……"></textarea>
+      </label>
+      <div class="modal__actions">
+        <button type="button" class="btn btn-ghost" data-close-note>取消</button>
+        <button type="submit" class="btn btn-primary">保存备注</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('_bottom') %>

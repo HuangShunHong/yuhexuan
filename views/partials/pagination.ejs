@@ -1,0 +1,35 @@
+<% if (result.pages > 1) { %>
+  <%
+    var params = [];
+    if (typeof q !== 'undefined' && q) params.push('q=' + encodeURIComponent(q));
+    if (typeof tag !== 'undefined' && tag) params.push('tag=' + encodeURIComponent(tag));
+    var href = function (page) {
+      return '/posts?' + params.concat(['page=' + page]).join('&');
+    };
+    var from = Math.max(1, result.page - 2);
+    var to = Math.min(result.pages, from + 4);
+    from = Math.max(1, to - 4);
+  %>
+  <nav class="pagination" aria-label="分页">
+    <% if (result.page > 1) { %>
+      <a class="page-btn" href="<%= href(result.page - 1) %>" rel="prev">上一页</a>
+    <% } else { %>
+      <span class="page-btn is-disabled">上一页</span>
+    <% } %>
+
+    <% for (var i = from; i <= to; i += 1) { %>
+      <% if (i === result.page) { %>
+        <span class="page-btn is-current"><%= i %></span>
+      <% } else { %>
+        <a class="page-btn" href="<%= href(i) %>"><%= i %></a>
+      <% } %>
+    <% } %>
+
+    <% if (result.page < result.pages) { %>
+      <a class="page-btn" href="<%= href(result.page + 1) %>" rel="next">下一页</a>
+    <% } else { %>
+      <span class="page-btn is-disabled">下一页</span>
+    <% } %>
+  </nav>
+  <p class="pagination__meta">共 <%= result.total %> 篇 · 第 <%= result.page %> / <%= result.pages %> 页</p>
+<% } %>

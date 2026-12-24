@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    var pageTitle = (typeof title !== 'undefined' && title) ? (title + ' · ' + site.siteName) : site.siteName;
+    var pageDesc = (typeof description !== 'undefined' && description) ? description : (site.description || site.tagline);
+    var pageUrl = (typeof canonical !== 'undefined' && canonical) ? canonical : (siteUrl + path);
+    var isPaperPage = typeof bodyClass !== 'undefined' && String(bodyClass).indexOf('page-home') !== -1;
+  %>
+  <title>ORBIT · 平流层旅行 · 雨弦轻站</title>
+  <meta name="description" content="在 35 公里高度看地球弧线，一次可预约的近太空旅程。">
+  <meta name="theme-color" content="<%= isPaperPage ? '#f4efe4' : '#faf6fb' %>" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="<%= isPaperPage ? '#17140f' : '#100d16' %>" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="雨弦轻站">
+  <meta property="og:title" content="ORBIT · 平流层旅行 · 雨弦轻站">
+  <meta property="og:description" content="在 35 公里高度看地球弧线，一次可预约的近太空旅程。">
+  <meta property="og:url" content="https://yuhexuan.cn/">
+  <meta property="og:image" content="https://yuhexuan.cn/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://yuhexuan.cn/">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/avatar.png">
+  <link rel="alternate" type="application/rss+xml" title="雨弦轻站 RSS" href="/rss.xml">
+  
+    <% (Array.isArray(pageStyles) ? pageStyles : [pageStyles]).forEach(function (href) { %>
+      <link rel="stylesheet" href="<%= href %>">
+    <% }) %>
+  
+  <link rel="stylesheet" href="/css/style.css?v=3.6.0">
+  <meta name="csrf-token" content="TESTCSRFTOKEN">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('yx-theme');
+        if (!saved) saved = 'light';
+        document.documentElement.dataset.theme = saved;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="progress-bar" id="progressBar"></div>
+
+
+
+
+
+
+
+
+
+
+
+<style>
+@font-face{font-family:'Orbitron';font-style:normal;font-weight:400 900;font-display:swap;src:url('/fonts/orbitron.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans SC';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/noto-sans-sc.woff2') format('woff2');}
+</style>
+
+<main id="main" class="orbit">
+<!-- ============ 顶部导航 ============ -->
+<nav class="orbit-nav" data-nav>
+  <a class="orbit-brand" href="#top" aria-label="ORBIT 平流层旅行 首页">
+    <svg class="orbit-brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+      <circle cx="20" cy="20" r="18.5" stroke="#52a8ff" stroke-opacity="0.35"/>
+      <path d="M2.5 24.5c6-1.6 11.5-2.2 17.5-2.2s11.5.6 17.5 2.2" stroke="#52a8ff" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M4.5 29c5.3-1.3 10.2-1.9 15.5-1.9S30.2 27.7 35.5 29" stroke="#ff9b4d" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="26" cy="11" r="1.7" fill="#a9dcff"/>
+      <path d="M20 7.5v5M20 27.5v5M7.5 20h5M27.5 20h5" stroke="#a9dcff" stroke-opacity="0.5" stroke-width="1.1" stroke-linecap="round"/>
+    </svg>
+    <span>
+      <span class="orbit-brand__name">ORBIT</span>
+      <span class="orbit-brand__sub">STRATOSPHERE</span>
+    </span>
+  </a>
+
+  <ul class="orbit-nav__links">
+    <li><a href="#route" data-navlink>航程</a></li>
+    <li><a href="#capsule" data-navlink>座舱</a></li>
+    <li><a href="#scenery" data-navlink>景观</a></li>
+    <li><a href="#seats" data-navlink>席位</a></li>
+    <li><a href="/posts">文章</a></li>
+    <li><a href="/archive">归档</a></li>
+  </ul>
+
+  <a class="orbit-nav__cta" href="#seats">预约席位</a>
+
+  <button class="orbit-nav__burger" type="button" data-burger aria-label="展开菜单" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</nav>
+
+<div class="orbit-atmo" data-atmo></div>
+
+<!-- ============ 首屏：平流层所见的地球弧线 ============ -->
+<header class="orbit-hero" id="top">
+  <div class="orbit-hero__media">
+    <img src="/img/orbit/hero-arc.jpg" alt="从平流层高度望出去，地球弧线与薄薄的大气层边缘" fetchpriority="high">
+  </div>
+  <div class="orbit-hero__scrim"></div>
+
+  <div class="orbit-hero__inner">
+    <div class="orbit-shell">
+      <p class="orbit-hero__eyebrow">Stratosphere Passage · 35 KM</p>
+      <h1 class="orbit-hero__title">ORBIT</h1>
+      <span class="orbit-hero__cn">平流层旅行</span>
+      <p class="orbit-hero__lede">
+        在对流层之上、平流层之下的高度线上，地球第一次变成一条弧。
+        气球缓缓放缆，我们把这段大约两小时的旅程，做成一次可以预约的飞行。
+      </p>
+
+      <div class="orbit-hero__stats">
+        <div class="orbit-hero__stat"><b>35 km</b><span>巡航高度</span></div>
+        <div class="orbit-hero__stat"><b>120 min</b><span>单程时长</span></div>
+        <div class="orbit-hero__stat"><b>−56°C</b><span>舱外气温</span></div>
+        <div class="orbit-hero__stat"><b>8 席</b><span>每舱载客</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="orbit-hero__scroll" aria-hidden="true">
+    <span>SCROLL</span>
+    <i></i>
+  </div>
+</header>
+
+<!-- ============ 滚动高度计 ============ -->
+<div class="orbit-alt" data-altimeter aria-hidden="true">
+  <div class="orbit-alt__readout">
+    <div class="orbit-alt__value" data-alt-value>0.0</div>
+    <div class="orbit-alt__unit">KM ALT</div>
+  </div>
+  <div class="orbit-alt__track" data-alt-track>
+    <div class="orbit-alt__fill" data-alt-fill></div>
+    <div class="orbit-alt__marker" data-alt-marker></div>
+  </div>
+</div>
+
+<div data-journey>
+
+  <!-- ============ 01 航程 ============ -->
+  <section class="orbit-section" id="route">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">01 — FLIGHT PROFILE</p>
+          <h2 class="orbit-head__title">航程<small>从地面到 35 公里的六个小时</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          气球在黎明前完成充气，缆绳放尽需要三小时左右。
+          穿过对流层顶时，天空会在几分钟里由蓝变黑，这段变色被称为「太空舱壁」。
+        </p>
+      </div>
+
+      <div class="orbit-route">
+        <figure class="orbit-route__figure orbit-reveal">
+          <img src="/img/orbit/ascent.jpg" alt="高空气球在沙漠中放缆上升，气球体与长长的缆绳">
+          <figcaption class="orbit-route__badge">LAUNCH · 05:40</figcaption>
+        </figure>
+
+        <ol class="orbit-timeline">
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">0 km<em>GROUND</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>放缆</h3>
+              <p>凌晨的营地还是零下十度。充气完成后，气球会自己往上走，缆绳一节一节放出去，你会听见它在黑暗里摩擦地面的声音。</p>
+              <span class="orbit-tag">T+00:00</span>
+            </div>
+          </li>
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">3 km<em>LOWER</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>穿过云层</h3>
+              <p>地面还在脚下的黑暗里，声音会变得很闷。穿过积云时整个舱体会短暂地陷入灰白，再出来就是被朝阳照亮的一整片海。</p>
+              <span class="orbit-tag">T+00:45</span>
+            </div>
+          </li>
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">11 km<em>TROPOPAUSE</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>对流层顶</h3>
+              <p>气温停止下降，云也全部结束。往下看是被压平的地平线，往上看，天空开始从蓝色一路褪成深紫。</p>
+              <span class="orbit-tag">T+01:40</span>
+            </div>
+          </li>
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">20 km<em>MID</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>平流层中段</h3>
+              <p>这里几乎没有天气，气球保持着几乎恒定的速度。地球的弧度开始变得肉眼可辨，边缘那层薄薄的蓝色是整段旅程里最安静的部分。</p>
+              <span class="orbit-tag">T+02:35</span>
+            </div>
+          </li>
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">30 km<em>HIGH</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>太空舱壁</h3>
+              <p>天空已经彻底变黑，只有地球本身还亮着。这个高度上能看到极光带和远处的城市灯光，星星不再是白天的幻觉，而是真的在闪。</p>
+              <span class="orbit-tag">T+03:50</span>
+            </div>
+          </li>
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">35 km<em>CRUISE</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>巡航</h3>
+              <p>舱体在这个高度停留约两十分钟，之后放缆下降。整个航程里最被记住的，往往是这二十分钟：安静、漆黑、弧线完整。</p>
+              <span class="orbit-tag">T+04:10</span>
+            </div>
+          </li>
+          <li class="orbit-timeline__row orbit-reveal">
+            <div class="orbit-timeline__alt">0 km<em>RETURN</em></div>
+            <div class="orbit-timeline__dot"><i></i></div>
+            <div class="orbit-timeline__body">
+              <h3>回收</h3>
+              <p>缆绳放到最后几百米时，减速伞打开，我们会落在预先标记好的空地上。整个来回大约六个小时。</p>
+              <span class="orbit-tag">T+06:00</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 座舱 ============ -->
+  <section class="orbit-section orbit-section--tight" id="capsule">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">02 — CAPSULE</p>
+          <h2 class="orbit-head__title">座舱<small>八个人，一扇窗，和一点噪声</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          舱体是加压的，内部维持在接近海平面的气压。窗外是真空，窗内能听见气泵和布料摩擦的声音，
+          听起来像一台还在运行的老机器。
+        </p>
+      </div>
+
+      <div class="orbit-capsule">
+        <div class="orbit-capsule__stack">
+          <figure class="orbit-capsule__shot orbit-capsule__shot--wide orbit-reveal">
+            <img src="/img/orbit/capsule.jpg" alt="加压舱内部，一名乘员透过圆形舷窗望向舱外的黑暗与星光">
+            <figcaption class="orbit-capsule__caption">
+              <b>CABIN · 加压舱段</b>
+              直径 3.8 米，围绕一圈圆窗布置，中央是自由活动的空间。
+            </figcaption>
+          </figure>
+          <figure class="orbit-capsule__shot orbit-reveal">
+            <img src="/img/orbit/cabin-sm.jpg" alt="舱体内部结构，走廊两侧密布设备、线束与储物格">
+            <figcaption class="orbit-capsule__caption">
+              <b>PAYLOAD · 设备段</b>
+              氧气、电源与通信设备集中在舱体后段，与乘员区隔开。
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="orbit-reveal">
+          <dl class="orbit-specs">
+            <div class="orbit-specs__row">
+              <dt>巡航高度</dt>
+              <dd>35,000 m <small>对流层顶之上约 24 km</small></dd>
+            </div>
+            <div class="orbit-specs__row">
+              <dt>舱内气压</dt>
+              <dd>0.75 atm <small>等效海拔约 5,500 m</small></dd>
+            </div>
+            <div class="orbit-specs__row">
+              <dt>舱外气温</dt>
+              <dd>−56 °C <small>随高度下降约 1 °C / 165 m</small></dd>
+            </div>
+            <div class="orbit-specs__row">
+              <dt>巡航时长</dt>
+              <dd>20 min <small>全航程约 6 小时</small></dd>
+            </div>
+            <div class="orbit-specs__row">
+              <dt>载客人数</dt>
+              <dd>8 位 <small>含 2 位工作人员</small></dd>
+            </div>
+            <div class="orbit-specs__row">
+              <dt>观景舷窗</dt>
+              <dd>Ø 62 cm <small>6 扇，沿舱体环形分布</small></dd>
+            </div>
+            <div class="orbit-specs__row">
+              <dt>单程票价</dt>
+              <dd>¥ 28,800 <small>起，含往返地面接送</small></dd>
+            </div>
+          </dl>
+
+          <p class="orbit-note">
+            35 公里并不是太空飞行——国际空间站在这个高度的六分之一都不到。
+            但在这里，地球已经是一条弧线，星星已经能在白天被看见，
+            而脚下仍有密林、公路和正在吃早餐的城市。这是一次「刚好够到」的旅行。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 景观 ============ -->
+  <section class="orbit-section" id="scenery">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">03 — LANDSCAPE</p>
+          <h2 class="orbit-head__title">景观<small>从不同的高度看同一颗星球</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          同一段旅程里，光线会给你三套完全不同的风景：
+          晨光航段看日出，正午航段看云的海洋，夜航航段看极光和城市的灯。
+        </p>
+      </div>
+
+      <div class="orbit-scenery">
+        <figure class="orbit-scenery__item orbit-scenery__item--wide orbit-reveal">
+          <img src="/img/orbit/scenery.jpg" alt="轨道高度看到的日出，地球弧线边缘泛着橙金色的光">
+          <figcaption class="orbit-scenery__label">
+            <b>日出 · ORBITAL DAWN</b>
+            <span>阳光擦过地球边缘，大气层把橙色撒成一圈薄薄的光环。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="orbit-scenery__item orbit-scenery__item--tall orbit-reveal">
+          <img src="/img/orbit/night.jpg" alt="夜间从高空看地球，绿色极光带在黑色大气层上流动">
+          <figcaption class="orbit-scenery__label">
+            <b>极光 · AURORA</b>
+            <span>35 公里之上能看到极光的下缘在地面上舞动。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="orbit-scenery__item orbit-scenery__item--half orbit-reveal">
+          <img src="/img/orbit/night-city.jpg" alt="夜晚的城市灯光，从空中看下去像一张发光的电路图">
+          <figcaption class="orbit-scenery__label">
+            <b>灯下 · CITY LIGHTS</b>
+            <span>夜航航段最受欢迎的画面：整片平原上的城市连成一条光带。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="orbit-scenery__item orbit-scenery__item--half orbit-reveal">
+          <img src="/img/orbit/windows.jpg" alt="舷窗外的天空，云层在窗口里被切成一条明亮的弧">
+          <figcaption class="orbit-scenery__label">
+            <b>舷窗 · FRAME</b>
+            <span>每一扇窗都对着不同朝向，飞完一圈你会看到四种日出。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="orbit-scenery__item orbit-scenery__item--third orbit-reveal">
+          <img src="/img/orbit/hero-arc.jpg" alt="地球弧线与薄薄的蓝色大气层边缘">
+          <figcaption class="orbit-scenery__label">
+            <b>弧线 · THE LIMB</b>
+            <span>大气层只有几公里厚，占整颗行星的极小一部分。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="orbit-scenery__item orbit-scenery__item--third orbit-reveal">
+          <img src="/img/orbit/orbiter.jpg" alt="航天器在轨道上工作，背景是深蓝的地球边缘">
+          <figcaption class="orbit-scenery__label">
+            <b>近邻 · NEIGHBOR</b>
+            <span>更上面的轨道上，日常工作已经持续了几十年。</span>
+          </figcaption>
+        </figure>
+
+        <figure class="orbit-scenery__item orbit-scenery__item--third orbit-reveal">
+          <img src="/img/orbit/seat.jpg" alt="座舱内的躺椅与舷窗，暖色灯光照亮米色皮革">
+          <figcaption class="orbit-scenery__label">
+            <b>座位 · SEAT</b>
+            <span>座椅正对舷窗，可以整排仰躺看完整场日出。</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 席位 ============ -->
+  <section class="orbit-section" id="seats">
+    <div class="orbit-shell">
+      <div class="orbit-head orbit-reveal">
+        <div>
+          <p class="orbit-head__no">04 — SEATS</p>
+          <h2 class="orbit-head__title">席位<small>挑一个位置，然后我们把它留给你</small></h2>
+        </div>
+        <p class="orbit-head__aside">
+          每舱八个位置，临窗两席正对日出方向。选好座位与航段，
+          系统会生成一个模拟的预约编号 —— 这是一个可交互的演示流程，不会真的扣款。
+        </p>
+      </div>
+
+      <div class="orbit-booking" data-booking>
+        <div class="orbit-cabin orbit-reveal">
+          <div class="orbit-cabin__head">
+            <b>CABIN MAP · 座舱平面</b>
+            <span data-seats-label>0 / 1 已选</span>
+          </div>
+
+          <div class="orbit-cabin__window" aria-hidden="true"><span>VIEWPORT · 观景舷窗</span></div>
+
+          <div class="orbit-seats" role="group" aria-label="座位选择">
+            <div class="orbit-seats__row">
+              <span class="orbit-seats__rowlabel">01</span>
+              <button class="orbit-seat is-window" type="button" data-seat="1A" aria-pressed="false">1A</button>
+              <button class="orbit-seat" type="button" data-seat="1B" aria-pressed="false">1B</button>
+              <button class="orbit-seat" type="button" data-seat="1C" aria-pressed="false">1C</button>
+              <button class="orbit-seat" type="button" data-seat="1D" aria-pressed="false">1D</button>
+              <button class="orbit-seat" type="button" data-seat="1E" aria-pressed="false">1E</button>
+              <button class="orbit-seat is-window" type="button" data-seat="1F" aria-pressed="false">1F</button>
+            </div>
+            <div class="orbit-seats__row">
+              <span class="orbit-seats__rowlabel">02</span>
+              <button class="orbit-seat is-window" type="button" data-seat="2A" aria-pressed="false">2A</button>
+              <button class="orbit-seat" type="button" data-seat="2B" aria-pressed="false">2B</button>
+              <button class="orbit-seat" type="button" data-seat="2C" aria-pressed="false">2C</button>
+              <button class="orbit-seat" type="button" data-seat="2D" aria-pressed="false">2D</button>
+              <button class="orbit-seat" type="button" data-seat="2E" aria-pressed="false">2E</button>
+              <button class="orbit-seat is-window" type="button" data-seat="2F" aria-pressed="false">2F</button>
+            </div>
+            <div class="orbit-seats__row">
+              <span class="orbit-seats__rowlabel">03</span>
+              <button class="orbit-seat is-window" type="button" data-seat="3A" aria-pressed="false">3A</button>
+              <button class="orbit-seat" type="button" data-seat="3B" aria-pressed="false">3B</button>
+              <button class="orbit-seat" type="button" data-seat="3C" aria-pressed="false">3C</button>
+              <button class="orbit-seat" type="button" data-seat="3D" aria-pressed="false">3D</button>
+              <button class="orbit-seat" type="button" data-seat="3E" aria-pressed="false">3E</button>
+              <button class="orbit-seat is-window" type="button" data-seat="3F" aria-pressed="false">3F</button>
+            </div>
+            <div class="orbit-seats__row">
+              <span class="orbit-seats__rowlabel">04</span>
+              <button class="orbit-seat is-window" type="button" data-seat="4A" aria-pressed="false">4A</button>
+              <button class="orbit-seat" type="button" data-seat="4B" aria-pressed="false">4B</button>
+              <button class="orbit-seat" type="button" data-seat="4C" aria-pressed="false">4C</button>
+              <button class="orbit-seat" type="button" data-seat="4D" aria-pressed="false">4D</button>
+              <button class="orbit-seat" type="button" data-seat="4E" aria-pressed="false">4E</button>
+              <button class="orbit-seat is-window" type="button" data-seat="4F" aria-pressed="false">4F</button>
+            </div>
+            <div class="orbit-seats__row">
+              <span class="orbit-seats__rowlabel">05</span>
+              <button class="orbit-seat is-window" type="button" data-seat="5A" aria-pressed="false">5A</button>
+              <button class="orbit-seat" type="button" data-seat="5B" aria-pressed="false">5B</button>
+              <button class="orbit-seat" type="button" data-seat="5C" aria-pressed="false">5C</button>
+              <button class="orbit-seat" type="button" data-seat="5D" aria-pressed="false">5D</button>
+              <button class="orbit-seat" type="button" data-seat="5E" aria-pressed="false">5E</button>
+              <button class="orbit-seat is-window" type="button" data-seat="5F" aria-pressed="false">5F</button>
+            </div>
+            <div class="orbit-seats__row">
+              <span class="orbit-seats__rowlabel">06</span>
+              <button class="orbit-seat is-window" type="button" data-seat="6A" aria-pressed="false">6A</button>
+              <button class="orbit-seat" type="button" data-seat="6B" aria-pressed="false">6B</button>
+              <button class="orbit-seat" type="button" data-seat="6C" aria-pressed="false">6C</button>
+              <button class="orbit-seat" type="button" data-seat="6D" aria-pressed="false">6D</button>
+              <button class="orbit-seat" type="button" data-seat="6E" aria-pressed="false">6E</button>
+              <button class="orbit-seat is-window" type="button" data-seat="6F" aria-pressed="false">6F</button>
+            </div>
+          </div>
+
+          <div class="orbit-seats__legend">
+            <div><i></i> 可选</div>
+            <div><i class="lg-window"></i> 临窗席位</div>
+            <div><i class="lg-taken"></i> 已被占用</div>
+            <div><i class="lg-sel"></i> 已选择</div>
+          </div>
+        </div>
+
+        <div class="orbit-reveal">
+          <form class="orbit-summary" data-book-form>
+            <h3>RESERVATION · 预约</h3>
+
+            <div class="orbit-field">
+              <label for="ob-name">乘员姓名</label>
+              <input type="text" id="ob-name" data-name placeholder="与证件一致的姓名" autocomplete="name" required>
+            </div>
+
+            <div class="orbit-field">
+              <label for="ob-window">航段</label>
+              <select id="ob-window" data-window>
+                <option value="dawn">晨光航段 · 05:40 — 11:40</option>
+                <option value="noon">正午航段 · 09:20 — 15:20</option>
+                <option value="night">夜航航段 · 20:30 — 02:30（附加 ¥4,200）</option>
+              </select>
+            </div>
+
+            <div class="orbit-field">
+              <label for="ob-date">出发日期</label>
+              <input type="date" id="ob-date" data-date>
+            </div>
+
+            <div class="orbit-field">
+              <label>出行人数</label>
+              <div class="orbit-stepper">
+                <button type="button" data-pax-minus aria-label="减少人数">−</button>
+                <output data-pax-out>1</output>
+                <button type="button" data-pax-plus aria-label="增加人数">+</button>
+              </div>
+              <input type="hidden" data-pax value="1">
+            </div>
+
+            <div class="orbit-lines" data-lines>
+              <p class="orbit-lines__empty">尚未选择席位 —— 在左侧座舱图上点选你想要的座位。</p>
+            </div>
+
+            <div class="orbit-lines__row orbit-lines__row--total">
+              <span>应付合计</span>
+              <b data-total>¥0</b>
+            </div>
+
+            <button class="orbit-submit" type="submit" data-submit disabled>确认预约</button>
+            <p class="orbit-fineprint">演示流程 · 不产生真实订单与支付</p>
+          </form>
+
+          <div class="orbit-confirm" data-confirm hidden>
+            <div class="orbit-confirm__mark" aria-hidden="true">✓</div>
+            <h3>席位已预留</h3>
+            <p>这是一次模拟预约。正式出行前，运营方会与你确认证件与登机时间。</p>
+            <span class="orbit-confirm__code" data-confirm-code>ORB-000000</span>
+            <dl class="orbit-confirm__grid" data-confirm-grid></dl>
+            <p class="orbit-fineprint">保存这个编号，出发当天在前台出示即可。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ 页脚 ============ -->
+<footer class="orbit-footer">
+  <div class="orbit-shell">
+    <div class="orbit-footer__grid">
+      <div class="orbit-footer__brand">
+        <a class="orbit-brand" href="#top">
+          <svg class="orbit-brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18.5" stroke="#52a8ff" stroke-opacity="0.35"/>
+            <path d="M2.5 24.5c6-1.6 11.5-2.2 17.5-2.2s11.5.6 17.5 2.2" stroke="#52a8ff" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M4.5 29c5.3-1.3 10.2-1.9 15.5-1.9S30.2 27.7 35.5 29" stroke="#ff9b4d" stroke-opacity="0.6" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="26" cy="11" r="1.7" fill="#a9dcff"/>
+          </svg>
+          <span>
+            <span class="orbit-brand__name">ORBIT</span>
+            <span class="orbit-brand__sub">STRATOSPHERE</span>
+          </span>
+        </a>
+        <p>平流层旅行 · 一次刚好够到太空边缘的旅程。</p>
+        <p class="orbit-footer__credit">
+          页面图像来自 NASA Image Library（公有领域）与 Unsplash，仅用于视觉呈现。
+        </p>
+      </div>
+
+      <div>
+        <h4>旅程</h4>
+        <ul>
+          <li><a href="#route">航程</a></li>
+          <li><a href="#capsule">座舱</a></li>
+          <li><a href="#scenery">景观</a></li>
+          <li><a href="#seats">席位</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>信息</h4>
+        <ul>
+          <li><a href="#seats">预约席位</a></li>
+          <li><a href="/posts">全部文章</a></li>
+          <li><a href="/tags">标签</a></li>
+          <li><a href="/guestbook">留言板</a></li>
+          <li><a href="/travel">旅行</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>关于</h4>
+        <ul>
+          <li><a href="/about">关于我</a></li>
+          <li><a href="/about">关于这个站</a></li>
+          <li><a href="/subscribe">RSS 订阅</a></li>
+          <li><a href="/sitemap">站点地图</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="orbit-footer__bottom">
+      <span>© 2026 ORBIT · 平流层旅行</span>
+      <div class="orbit-footer__legal">
+        <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">滇ICP备2026026774号</a>
+        <a href="https://beian.mps.gov.cn/#/query/webSearch?code=53292502044489" target="_blank" rel="noopener">滇公网安备53292502044489号</a>
+      </div>
+      <span>手写于自家服务器 · 不追踪、无广告</span>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="/js/orbit.js?v=1.0.0" defer></script>
+<script src="/js/app.js?v=1.7.0" defer></script>
+</body>
+</html>

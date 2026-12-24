@@ -1,0 +1,166 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+
+<main id="main" class="page">
+  <div class="container container--wide">
+    <header class="page-head legal-head">
+      <p class="eyebrow">LEGAL CONSULT</p>
+      <h1>法律咨询</h1>
+      <p class="page-head__sub">
+        输入你的问题，系统先阅读 <%= meta.laws %> 部法规给出解答和建议，再附上法条原文供你核对。登录后即可免费使用。
+      </p>
+      <div class="legal-stats">
+        <span><strong><%= h.num(meta.laws) %></strong> 部法规</span>
+        <span><strong><%= h.num(meta.articles) %></strong> 条法条</span>
+        <span><strong><%= h.num(meta.terms) %></strong> 个检索词项</span>
+        <span class="legal-stats__badge">本地检索 · 登录可用</span>
+      </div>
+    </header>
+
+    <% if (!user) { %>
+      <section class="panel legal-search-panel legal-gate">
+        <h2>登录后免费使用</h2>
+        <p class="legal-gate__desc">
+          法律咨询面向注册用户开放：输入问题，本地检索引擎先读法条、给解答和建议，再附原文供你核对，
+          全程不调用大模型。注册登录大约只要 30 秒。
+        </p>
+        <div class="legal-gate__actions">
+          <a class="btn btn-primary" href="/login?next=%2Flegal">登录使用</a>
+          <a class="btn btn-ghost" href="/register?next=%2Flegal">注册账号</a>
+        </div>
+        <div class="legal-examples">
+          <span>登录后可以问：</span>
+          <% examples.forEach(function (example) { %>
+            <a class="chip" href="/login?next=<%= encodeURIComponent('/legal?q=' + example) %>"><%= example %></a>
+          <% }) %>
+        </div>
+      </section>
+      <% if (guestLocked) { %>
+        <div class="callout callout--warn">
+          <p>你的问题已记下：<strong><%= q %></strong>。登录后会自动回到本页并给出解答。</p>
+        </div>
+      <% } %>
+    <% } else { %>
+    <section class="panel legal-search-panel">
+      <form action="/legal" method="get" role="search">
+        <label class="field field--full">
+          <span>你的问题</span>
+          <textarea name="q" rows="3" maxlength="200" required placeholder="例如：试用期最长可以多久？公司不签劳动合同怎么办？"><%= q %></textarea>
+        </label>
+
+        <div class="legal-form-row">
+          <label class="field">
+            <span>限定法律 <em>选填</em></span>
+            <select name="law">
+              <option value="">全部法律</option>
+              <% laws.forEach(function (item) { %>
+                <option value="<%= item %>" <%= law === item ? 'selected' : '' %>><%= item %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="field legal-field--sm">
+            <span>检索条数</span>
+            <select name="k">
+              <% [3, 5, 8, 12, 20].forEach(function (n) { %>
+                <option value="<%= n %>" <%= k === n ? 'selected' : '' %>><%= n %> 条</option>
+              <% }) %>
+            </select>
+          </label>
+          <div class="legal-submit">
+            <button class="btn btn-primary" type="submit">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              提问并查看解答
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="legal-examples">
+        <span>试着问问：</span>
+        <% examples.forEach(function (example) { %>
+          <a class="chip" href="/legal?q=<%= encodeURIComponent(example) %>"><%= example %></a>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+    <% if (error && user) { %>
+      <div class="callout callout--warn"><p><%= error %></p></div>
+    <% } %>
+
+    <% if (q && user) { %>
+      <section class="legal-result">
+        <% if (answer) { %>
+          <article class="legal-answer">
+            <div class="legal-answer__head">
+              <span class="legal-answer__icon">⚖</span>
+              <h2>根据以上法条，可以这样理解</h2>
+              <span class="legal-mode">本地解读 · 无需 API Key</span>
+            </div>
+            <div class="legal-answer__topic"><%= answer.topic %></div>
+            <p class="legal-answer__lead"><%= answer.headline %></p>
+
+            <ol class="legal-answer__points">
+              <% answer.points.forEach(function (point) { %>
+                <li><%= point %></li>
+              <% }) %>
+            </ol>
+
+            <div class="legal-answer__actions">
+              <h3>接下来可以这样做</h3>
+              <ul>
+                <% answer.actions.forEach(function (action) { %>
+                  <li><%= action %></li>
+                <% }) %>
+              </ul>
+            </div>
+
+            <% if (answer.citations.length) { %>
+              <div class="legal-answer__basis">以上解读依据：<%= answer.citations.join('、') %></div>
+            <% } %>
+          </article>
+        <% } %>
+
+        <% if (hits.length) { %>
+          <div class="legal-hits-head">
+            <h2>法律依据（原文） <span><%= hits.length %> 条</span></h2>
+            <span class="hint">答案在上，这里供你展开核对原文</span>
+          </div>
+
+          <div class="legal-hits">
+            <% hits.forEach(function (hit, index) { %>
+              <details class="legal-hit">
+                <summary>
+                  <span class="legal-hit__no"><%= index + 1 %></span>
+                  <strong><%= hit.citation %></strong>
+                  <span class="legal-hit__score">相关度 <%= hit.score %></span>
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="legal-hit__body"><%= hit.article.text %></div>
+                <% if (hit.article.kind === 'reference' && hit.article.source) { %>
+                  <div class="legal-hit__source">来源：<%= hit.article.source %></div>
+                <% } %>
+              </details>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <p class="empty-state__glyph">⚖</p>
+            <p><strong><%= answer ? answer.headline : '没有检索到相关法条。' %></strong></p>
+            <p class="hint">例如把口语换成法条用语：“不签合同”换成“未订立书面劳动合同”。</p>
+          </div>
+        <% } %>
+
+        <div class="legal-disclaimer">
+          <strong>郑重说明</strong>
+          <p>
+            以上回答由本地规则依据收录法条归纳生成，不调用大模型，<strong>不构成法律意见</strong>。
+            语料整理于 2026-12-01，收录法规以官方数据库现行有效版本为准；具体案件请核对官方最新文本，并咨询专业律师或法律援助机构。
+          </p>
+        </div>
+      </section>
+    <% } %>
+  </div>
+</main>
+
+<%- include('partials/footer') %>

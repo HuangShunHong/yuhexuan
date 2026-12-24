@@ -1,0 +1,214 @@
+<%- include('partials/head', { bodyClass: 'ledger-page' }) %>
+<%- include('partials/header') %>
+
+<main id="main" class="page ledger-main">
+  <div class="container">
+    <header class="ledger-head">
+      <div>
+        <p class="eyebrow">LIFE LEDGER</p>
+        <h1>生活账本</h1>
+        <p class="page-head__sub">钱要花得明白，日子也要过得清楚。</p>
+      </div>
+      <div class="ledger-head__actions">
+        <label class="month-picker">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+          <input type="month" id="monthPicker" value="<%= month %>" aria-label="选择月份">
+        </label>
+        <a class="btn btn-ghost" href="/ledger/pdf?month=<%= month %>">下载 PDF</a>
+        <button class="btn btn-primary" id="addTxBtn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          记一笔
+        </button>
+      </div>
+    </header>
+
+    <section class="stat-grid">
+      <article class="stat-card stat-card--income">
+        <span class="stat-card__label">本月收入</span>
+        <strong class="stat-card__value" id="statIncome">¥ <%= h.money(summary.income) %></strong>
+        <span class="stat-card__meta"><b id="statIncomeCount"><%= summary.incomeCount %></b> 笔收入</span>
+      </article>
+
+      <article class="stat-card stat-card--expense">
+        <span class="stat-card__label">本月支出</span>
+        <strong class="stat-card__value" id="statExpense">¥ <%= h.money(summary.expense) %></strong>
+        <span class="stat-card__meta"><b id="statExpenseCount"><%= summary.expenseCount %></b> 笔支出</span>
+      </article>
+
+      <article class="stat-card stat-card--balance">
+        <span class="stat-card__label">本月结余</span>
+        <strong class="stat-card__value" id="statBalance">¥ <%= h.money(summary.balance) %></strong>
+        <span class="stat-card__meta" id="balanceHint"><%= summary.balance >= 0 ? '略有盈余，继续保持' : '花得有点多，下月温柔一点' %></span>
+      </article>
+
+      <article class="stat-card stat-card--budget">
+        <button class="stat-card__edit" type="button" id="budgetBtn">设置预算</button>
+        <span class="stat-card__label">本月预算</span>
+        <strong class="stat-card__value" id="statBudget"><%= summary.budget ? '¥ ' + h.money(summary.budget) : '未设置' %></strong>
+        <div class="budget-bar"><i id="budgetBar" style="width:<%= summary.budgetPercent %>%"></i></div>
+        <span class="stat-card__meta" id="budgetHint"><%= summary.budget ? '已用 ' + summary.budgetPercent + '%，还余 ¥' + h.money(summary.budgetLeft) : '设一个数，给花钱一点边界' %></span>
+      </article>
+    </section>
+
+    <div class="ledger-grid">
+      <section class="panel chart-panel">
+        <div class="panel__head">
+          <h2>近 6 个月收支</h2>
+          <div class="legend">
+            <span><i class="legend__dot legend__dot--income"></i>收入</span>
+            <span><i class="legend__dot legend__dot--expense"></i>支出</span>
+          </div>
+        </div>
+        <div class="chart" id="trendChart"></div>
+      </section>
+
+      <section class="panel cat-panel">
+        <div class="panel__head">
+          <h2>支出构成</h2>
+          <button class="text-link" type="button" id="catManageBtn">管理分类</button>
+        </div>
+        <ul class="cat-list" id="catList"></ul>
+        <p class="cat-panel__empty" id="catEmpty" hidden>这个月还没有支出记录。</p>
+        <p class="cat-insight" id="catInsight"></p>
+      </section>
+    </div>
+
+    <section class="panel tx-panel">
+      <div class="panel__head panel__head--wrap">
+        <h2>本月账单</h2>
+        <div class="tx-tools">
+          <div class="seg" id="typeFilter" role="tablist">
+            <button type="button" class="is-active" data-type="all">全部</button>
+            <button type="button" data-type="expense">支出</button>
+            <button type="button" data-type="income">收入</button>
+          </div>
+          <a class="btn btn-ghost btn-sm" id="exportBtn" href="/api/ledger/export?month=<%= month %>">导出 CSV</a>
+        </div>
+      </div>
+
+      <ul class="tx-list" id="txList">
+        <% transactions.forEach(function (tx) { %>
+          <li class="tx" data-id="<%= tx.id %>" data-type="<%= tx.type %>">
+            <span class="tx__icon"><%= tx.category.slice(0, 1) %></span>
+            <div class="tx__main">
+              <strong><%= tx.note || tx.category %></strong>
+              <span><%= tx.date %> · <%= tx.category %></span>
+            </div>
+            <span class="tx__amount tx__amount--<%= tx.type %>"><%= tx.type === 'income' ? '+' : '−' %>¥<%= h.money(tx.amount) %></span>
+            <button class="tx__action" type="button" data-edit="<%= tx.id %>">编辑</button>
+            <button class="tx__action tx__action--danger" type="button" data-delete="<%= tx.id %>">删除</button>
+          </li>
+        <% }) %>
+      </ul>
+
+      <div class="empty-state empty-state--sm" id="txEmpty" <%= transactions.length ? 'hidden' : '' %>>
+        <p class="empty-state__glyph">☾</p>
+        <p>这个月还没有账单，点「记一笔」开始吧。</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="modal" id="txModal" hidden>
+  <div class="modal__backdrop" data-close-modal></div>
+  <form class="modal__card" id="txForm" autocomplete="off">
+    <header class="modal__head">
+      <h2 id="txModalTitle">记一笔</h2>
+      <button class="modal__close" type="button" data-close-modal aria-label="关闭">×</button>
+    </header>
+
+    <input type="hidden" id="txId" value="">
+
+    <div class="seg seg--big" id="txType">
+      <button type="button" data-type="expense" class="is-active">支出</button>
+      <button type="button" data-type="income">收入</button>
+    </div>
+
+    <label class="field">
+      <span>金额</span>
+      <div class="amount-input">
+        <em>¥</em>
+        <input type="text" id="txAmount" inputmode="decimal" placeholder="0.00" required>
+      </div>
+    </label>
+
+    <div class="field">
+      <span>分类</span>
+      <div class="cat-picker" id="catPicker"></div>
+    </div>
+
+    <label class="field">
+      <span>日期</span>
+      <input type="date" id="txDate" required>
+    </label>
+
+    <label class="field">
+      <span>备注 <em>选填</em></span>
+      <input type="text" id="txNote" maxlength="100" placeholder="比如：楼下的拿铁">
+    </label>
+
+    <p class="form-error" id="txError" hidden></p>
+
+    <div class="modal__actions">
+      <button class="btn btn-ghost" type="button" data-close-modal>取消</button>
+      <button class="btn btn-primary" type="submit" id="txSubmit">保存</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="budgetModal" hidden>
+  <div class="modal__backdrop" data-close-modal></div>
+  <form class="modal__card modal__card--sm" id="budgetForm" autocomplete="off">
+    <header class="modal__head">
+      <h2>设置本月预算</h2>
+      <button class="modal__close" type="button" data-close-modal aria-label="关闭">×</button>
+    </header>
+    <label class="field">
+      <span>预算金额</span>
+      <div class="amount-input">
+        <em>¥</em>
+        <input type="text" id="budgetAmount" inputmode="decimal" placeholder="比如 3000，填 0 取消">
+      </div>
+    </label>
+    <p class="hint">预算只是一个提醒，不会限制你花钱。</p>
+    <div class="modal__actions">
+      <button class="btn btn-ghost" type="button" data-close-modal>取消</button>
+      <button class="btn btn-primary" type="submit">保存</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="catModal" hidden>
+  <div class="modal__backdrop" data-close-modal></div>
+  <div class="modal__card">
+    <header class="modal__head">
+      <h2>管理分类</h2>
+      <button class="modal__close" type="button" data-close-modal aria-label="关闭">×</button>
+    </header>
+
+    <div class="cat-manage">
+      <section>
+        <h3>支出分类</h3>
+        <ul class="cat-manage__list" id="catManageExpense"></ul>
+      </section>
+      <section>
+        <h3>收入分类</h3>
+        <ul class="cat-manage__list" id="catManageIncome"></ul>
+      </section>
+    </div>
+
+    <form class="cat-add" id="catForm" autocomplete="off">
+      <select id="catNewType">
+        <option value="expense">支出</option>
+        <option value="income">收入</option>
+      </select>
+      <input type="text" id="catNewName" maxlength="10" placeholder="新分类名称">
+      <button class="btn btn-primary btn-sm" type="submit">添加</button>
+    </form>
+    <p class="form-error" id="catError" hidden></p>
+  </div>
+</div>
+
+<script>window.__LEDGER__ = <%- initialData %>;</script>
+
+<%- include('partials/footer', { pageScript: '/js/ledger.js' }) %>

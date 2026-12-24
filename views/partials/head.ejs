@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    var pageTitle = (typeof title !== 'undefined' && title) ? (title + ' · ' + site.siteName) : site.siteName;
+    var pageDesc = (typeof description !== 'undefined' && description) ? description : (site.description || site.tagline);
+    var pageUrl = (typeof canonical !== 'undefined' && canonical) ? canonical : (siteUrl + path);
+    var isPaperPage = typeof bodyClass !== 'undefined' && String(bodyClass).indexOf('page-home') !== -1;
+  %>
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <meta name="theme-color" content="#f6f7f9">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= site.siteName %>">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:url" content="<%= pageUrl %>">
+  <meta property="og:image" content="<%= siteUrl %>/img/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="<%= pageUrl %>">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/avatar.png">
+  <link rel="alternate" type="application/rss+xml" title="<%= site.siteName %> RSS" href="/rss.xml">
+  <link rel="preload" href="/fonts/noto-sans-sc.woff2" as="font" type="font/woff2" crossorigin>
+  <% if (typeof pageStyles !== 'undefined' && pageStyles) { %>
+    <% (Array.isArray(pageStyles) ? pageStyles : [pageStyles]).forEach(function (href) { %>
+      <link rel="stylesheet" href="<%= href %>">
+    <% }) %>
+  <% } %>
+  <link rel="stylesheet" href="/css/style.css?v=3.9.0">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <script>
+    (function () {
+      try {
+        /* 全站统一「浅色办公文档风」：浅/深色主题已映射同一套令牌，固定为 light */
+        localStorage.setItem('yx-theme', 'light');
+        document.documentElement.dataset.theme = 'light';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="progress-bar" id="progressBar"></div>
+
+
+
+
+
+
+
+
+
+
