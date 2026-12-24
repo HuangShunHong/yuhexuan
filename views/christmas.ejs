@@ -107,7 +107,7 @@
 <div class="container christmas-wrap">
   <div class="christmas-stage" id="christmasStage">
     <div class="christmas-title">Merry Christmas</div>
-    <div class="christmas-status"><span class="christmas-status__dot" id="camDot"></span><span id="statusText">键盘 1 / 2 / 3 · 鼠标拖拽旋转</span></div>
+    <div class="christmas-status"><span class="christmas-status__dot" id="camDot"></span><span id="statusText">自动 3D 旋转中 · 键盘 1 / 2 / 3 · 鼠标拖拽</span></div>
     <div class="christmas-cam" id="camBox"><video id="camVideo" playsinline muted></video></div>
     <div class="christmas-toast" id="toast" role="status" aria-live="polite"></div>
     <canvas id="christmasCanvas" aria-label="手势交互 3D 圣诞树"></canvas>
@@ -115,11 +115,12 @@
       <div><span class="dot dot-a"></span><strong>握拳</strong>：树枝聚合为圣诞树</div>
       <div><span class="dot dot-b"></span><strong>张开手掌</strong>：圣诞树散开旋转，左右移动手掌可旋转</div>
       <div><span class="dot dot-c"></span><strong>捏合（拇指 + 食指）</strong>：抓出一张照片放大</div>
-      <small>无摄像头时用键盘 1 / 2 / 3 切换状态，鼠标拖拽旋转</small>
+      <small>静置时自动 3D 旋转；无摄像头时用键盘 1 / 2 / 3 切换状态，鼠标拖拽旋转</small>
     </div>
     <div class="christmas-bar">
       <button type="button" class="christmas-btn christmas-btn--primary" id="camBtn">开启摄像头手势</button>
       <button type="button" class="christmas-btn" id="photoBtn">换成我的照片</button>
+      <button type="button" class="christmas-btn is-on" id="autoSpinBtn">暂停自动旋转</button>
       <button type="button" class="christmas-btn" id="resetBtn">重置</button>
       <input type="file" id="photoInput" accept="image/*" hidden>
     </div>
@@ -149,6 +150,7 @@
   var camBtn = document.getElementById('camBtn');
   var photoBtn = document.getElementById('photoBtn');
   var photoInput = document.getElementById('photoInput');
+  var autoSpinBtn = document.getElementById('autoSpinBtn');
   var resetBtn = document.getElementById('resetBtn');
   var toastEl = document.getElementById('toast');
   var modal = document.getElementById('photoModal');
@@ -502,12 +504,31 @@
   var spin = 0;
   var lastTs = performance.now();
   var spreadApplied = -1;
+  var reducedMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var autoSpinOn = !reducedMotion;
+  var autoPauseUntil = 0;
+  var autoRamp = 0;
 
   function wake(ms) {
     dirty = true;
     animUntil = Math.max(animUntil, performance.now() + (ms || 900));
     if (rafId === null) rafId = requestAnimationFrame(frame);
   }
+  function pauseAuto(ms) {
+    autoPauseUntil = performance.now() + (ms || 2200);
+    autoRamp = 0;
+  }
+  function autoActiveAt(now) {
+    return autoSpinOn && !dragging && !modal.classList.contains('is-open')
+      && !document.hidden && now >= autoPauseUntil;
+  }
+  function syncAutoBtn() {
+    autoSpinBtn.textContent = autoSpinOn ? '暂停自动旋转' : '开启自动旋转';
+    autoSpinBtn.classList.toggle('is-on', autoSpinOn);
+  }
+  syncAutoBtn();
+  window.__christmasState = function () { return { autoSpin: autoSpinOn, rotation: treeGroup.rotation.y, spread: spread, dragging: dragging }; };
+  if (reducedMotion) setStatus('已按系统设置暂停自动旋转 · 键盘 1 / 2 / 3 · 鼠标拖拽', false);
 
   function applySpread(k) {
     if (Math.abs(k - spreadApplied) < 0.0005) return;
@@ -547,10 +568,11 @@
 
   function frame(now) {
     rafId = null;
-    var dt = Math.min(0.05, (now - lastTs) / 1000);
+    var dt = Math.max(0, Math.min(0.08, (now - lastTs) / 1000));
     lastTs = now;
-    var active = now < animUntil || Math.abs(spread - targetSpread) > 0.001 || dragging;
-    if (!dirty && !active) return; // 树静止时完全停帧，不重算矩阵/雪花
+    var autoNow = autoActiveAt(now);
+    var active = now < animUntil || Math.abs(spread - targetSpread) > 0.001 || dragging || autoNow;
+    if (!dirty && !active) return; // 自动旋转关闭且完全静止时停帧；开启时持续缓慢转动
 
     var diff = targetSpread - spread;
     if (Math.abs(diff) > 0.001) {
@@ -563,11 +585,16 @@
     if (spin !== 0) {
       treeGroup.rotation.y += spin * dt;
       dirty = true;
-    } else if (state === 1 && spread > 0.4 && active) {
-      treeGroup.rotation.y += dt * 0.14;
+    } else if (autoNow) {
+      autoRamp = Math.min(1, autoRamp + dt * 1.25);
+      var autoSpeed = (state === 1 && spread > 0.4) ? 0.26 : 0.17;
+      treeGroup.rotation.y += autoSpeed * autoRamp * dt;
+      dirty = true;
+    } else {
+      autoRamp = 0;
     }
 
-    if (active && spread > 0.02) {
+    if (active && (spread > 0.02 || autoNow)) {
       var arr = snowGeo.attributes.position.array;
       for (var i = 0; i < SNOW_N; i += 1) {
         arr[i * 3 + 1] -= snowSpeed[i] * dt;
@@ -601,6 +628,7 @@
   canvas.addEventListener('pointerdown', function (e) {
     dragging = true; lastX = e.clientX; lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
+    pauseAuto(2200);
     wake(600);
   });
   canvas.addEventListener('pointermove', function (e) {
@@ -608,21 +636,35 @@
     var dx = e.clientX - lastX;
     lastX = e.clientX; lastY = e.clientY;
     treeGroup.rotation.y += dx * 0.008;
+    pauseAuto(2200);
     wake(650);
   });
-  function endDrag() { dragging = false; wake(200); }
+  function endDrag() { dragging = false; pauseAuto(1600); wake(200); }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
     camera.position.z = Math.max(8.2, Math.min(15.5, camera.position.z + e.deltaY * 0.006));
+    pauseAuto(1600);
     wake(400);
   }, { passive: false });
+
+  autoSpinBtn.addEventListener('click', function () {
+    autoSpinOn = !autoSpinOn;
+    autoPauseUntil = 0;
+    autoRamp = 0;
+    syncAutoBtn();
+    wake(300);
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { lastTs = performance.now(); wake(200); }
+  });
 
   function setState(next, msg) {
     state = next;
     targetSpread = next === 1 ? 1 : 0;
     spin = 0;
+    pauseAuto(1800);
     setStatus(msg || (next === 1 ? '状态 2 · 树枝散开旋转' : '状态 1 · 树枝聚合为圣诞树'), camOn);
     wake(1400);
   }
@@ -634,7 +676,7 @@
     setStatus('状态 3 · 抓出一张照片放大', camOn);
     wake(300);
   }
-  function closeModal() { modal.classList.remove('is-open'); }
+  function closeModal() { modal.classList.remove('is-open'); pauseAuto(800); wake(200); }
   modalClose.addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
 
@@ -676,6 +718,7 @@
           cm.texture.needsUpdate = true;
         });
         toast('已把你的照片挂到圣诞树上（仅在本机显示，不上传）。');
+        pauseAuto(1600);
         wake(400);
       };
       img.src = reader.result;
@@ -688,7 +731,8 @@
     treeGroup.rotation.y = 0;
     camera.position.z = 11.8;
     closeModal();
-    setStatus('已重置 · 键盘 1 / 2 / 3 · 鼠标拖拽旋转', camOn);
+    pauseAuto(1800);
+    setStatus('已重置 · 静置自动 3D 旋转 · 键盘 1 / 2 / 3', camOn);
     wake(500);
   });
 
@@ -799,6 +843,7 @@
       var moveX = palmX - lastPalmX;
       lastPalmX = palmX;
       treeGroup.rotation.y += Math.max(-0.22, Math.min(0.22, moveX * 0.018));
+      pauseAuto(1800);
       wake(420);
     } else {
       lastPalmX = palmX;
