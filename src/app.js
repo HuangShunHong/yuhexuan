@@ -9,6 +9,7 @@ const auth = require('./auth');
 const models = require('./models');
 const utils = require('./utils');
 const monitor = require('./monitor');
+const { isChristmasDay } = require('./christmas');
 
 const ROOT = path.join(__dirname, '..');
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -29,9 +30,10 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  const cameraPolicy = req.path === '/christmas' && isChristmasDay() ? 'camera=(self)' : 'camera=()';
   res.setHeader(
     'Permissions-Policy',
-    'camera=(), microphone=(), geolocation=(self), interest-cohort=()'
+    `${cameraPolicy}, microphone=(), geolocation=(self), interest-cohort=()`
   );
   res.setHeader(
     'Content-Security-Policy',
@@ -45,7 +47,7 @@ app.use((req, res, next) => {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   // 登录态相关页面与接口不进入浏览器/中间缓存
-  if (/^\/(admin|ledger|notifications|profile|travel|xiaoyu|api|login|register|setup)(\/|$)/.test(req.path)) {
+  if (/^\/(admin|ledger|notifications|profile|travel|xiaoyu|christmas|api|login|register|setup)(\/|$)/.test(req.path)) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Pragma', 'no-cache');
   }
@@ -111,6 +113,7 @@ app.use((req, res, next) => {
   res.locals.siteUrl = (process.env.SITE_URL || 'https://yuhexuan.cn').replace(/\/+$/, '');
   res.locals.user = req.user;
   res.locals.monitor = monitor.summary();
+  res.locals.christmasOpen = isChristmasDay();
   res.locals.unread = req.user ? models.unreadNotifications(req.user.id) : 0;
   res.locals.csrf = req.session.csrf;
   res.locals.flash = flash;
@@ -148,6 +151,7 @@ app.use('/', require('./routes/monitor'));
 app.use('/', require('./routes/notifications'));
 app.use('/', require('./routes/travel'));
 app.use('/', require('./routes/xiaoyu'));
+app.use('/', require('./routes/christmas'));
 app.use('/', require('./routes/watermark'));
 app.use('/admin', require('./routes/admin'));
 app.use('/ledger', require('./routes/ledger'));

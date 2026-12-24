@@ -27,6 +27,7 @@
     <li><a href="/ruankao">软考</a></li>
     <li><a href="/tools">小工具</a></li>
     <li><a href="/about">关于</a></li>
+    <% if (user && christmasOpen) { %><li><a href="/christmas">圣诞树</a></li><% } %>
   </ul>
 
 <% if (user) { %><a class="orbit-nav__account" href="/profile" title="个人资料"><%= (user.displayName || user.username).slice(0, 1) %></a><% } else { %><a class="orbit-nav__account orbit-nav__account--ghost" href="/login">登录</a><% } %>

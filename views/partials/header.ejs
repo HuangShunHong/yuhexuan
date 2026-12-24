@@ -28,6 +28,7 @@
       <a href="/ruankao" class="<%= path === '/ruankao' ? 'is-active' : '' %>">软考</a>
       <a href="/tools" class="<%= path === '/tools' ? 'is-active' : '' %>">小工具</a>
       <a href="/about" class="<%= path === '/about' ? 'is-active' : '' %>">关于</a>
+      <% if (user && christmasOpen) { %><a href="/christmas" class="<%= path === '/christmas' ? 'is-active' : '' %>">圣诞树</a><% } %>
     </nav>
 
     <div class="header-actions">
@@ -63,6 +64,7 @@
             </div>
             <a href="/ledger">生活账本</a>
             <a href="/profile">个人资料</a>
+            <% if (christmasOpen) { %><a href="/christmas">Merry Christmas · 手势圣诞树</a><% } %>
             <% if (user.role === 'admin') { %><a href="/admin">管理后台</a><% } %>
             <form action="/logout" method="post">
               <input type="hidden" name="_csrf" value="<%= csrf %>">
