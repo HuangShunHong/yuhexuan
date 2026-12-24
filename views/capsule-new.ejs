@@ -1,0 +1,87 @@
+<%- include('partials/head', { bodyClass: 'page-capsule page-capsule', pageStyles: '/css/capsule.css?v=1.0.0' }) %>
+<div class="cap-sweep" aria-hidden="true"></div>
+<%- include('partials/header') %>
+
+<main id="main" class="page cap-page">
+  <div class="cap-shell">
+    <header class="cap-head">
+      <div>
+        <p class="cap-eyebrow">TIME CAPSULE · WRITE</p>
+        <h1>写一封信</h1>
+        <p class="cap-sub">写给还没到的日子，也写给愿意等的人。</p>
+      </div>
+      <a class="cap-btn cap-btn--ghost" href="/capsule">返回信箱</a>
+    </header>
+
+    <img class="cap-note-img" src="/img/capsule/capsule-letter.jpg" alt="放着蓝色封蜡信纸的金属桌面" width="720" height="987" loading="lazy">
+
+    <div class="cap-error" data-cap-error hidden role="alert"></div>
+
+    <form class="cap-card" action="/capsule" method="post"
+      data-compose-form
+      data-max="<%= mode === 'public' ? rules.MAX_PUBLIC_CONTENT : rules.MAX_PRIVATE_CONTENT %>"
+      data-private-max="<%= rules.MAX_PRIVATE_CONTENT %>"
+      data-public-max="<%= rules.MAX_PUBLIC_CONTENT %>"
+      data-private-min="<%= minDatePrivate %>"
+      data-public-min="<%= minDatePublic %>"
+      data-title-max="<%= rules.MAX_TITLE %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="scope" value="<%= mode %>">
+
+      <div class="cap-mode" role="radiogroup" aria-label="选择写信方式">
+        <div class="cap-enter">
+          <input type="radio" id="cap-scope-private" name="scope-radio" value="private" <%= mode === 'private' ? 'checked' : '' %>>
+          <label for="cap-scope-private">
+            <strong>写给未来的自己（私密）</strong>
+            <small>写给未来的自己。到那天之前，只有你能看见它。</small>
+          </label>
+        </div>
+        <div class="cap-enter">
+          <input type="radio" id="cap-scope-public" name="scope-radio" value="public" <%= mode === 'public' ? 'checked' : '' %>>
+          <label for="cap-scope-public">
+            <strong>投给陌生人（公开）</strong>
+            <small>投给陌生人。站长会先看一眼，到期当天所有人可读。</small>
+          </label>
+        </div>
+      </div>
+
+      <label class="cap-field">
+        <span>标题（≤ <%= rules.MAX_TITLE %> 字）</span>
+        <input class="cap-input" type="text" name="title" maxlength="<%= rules.MAX_TITLE %>" placeholder="给这封信起个名字" required>
+      </label>
+
+      <label class="cap-field">
+        <span>正文</span>
+        <textarea class="cap-textarea" name="content" rows="9" placeholder="想说什么就写什么。以后的你，会谢谢现在的你。" required></textarea>
+      </label>
+
+      <div class="cap-guide-list" aria-label="写作引导问题">
+        <% guide.forEach(function (question) { %>
+          <button class="cap-guide" type="button" data-guide="<%= question %>" aria-pressed="false"><%= question %></button>
+        <% }) %>
+      </div>
+      <div class="cap-form-foot" style="margin-top:0;margin-bottom:18px;">
+        <button class="cap-btn cap-btn--ghost" type="button" data-clear-guides>清空引导词</button>
+        <span class="cap-count" data-count>0 / <%= mode === 'public' ? rules.MAX_PUBLIC_CONTENT : rules.MAX_PRIVATE_CONTENT %> 字</span>
+      </div>
+
+      <label class="cap-field">
+        <span>解封日期</span>
+        <input class="cap-input" type="date" name="openAt" min="<%= mode === 'public' ? minDatePublic : minDatePrivate %>" max="<%= maxDate %>" required>
+        <p class="cap-rule-hint">私密至少封存到明天，公开至少 7 天后，最长可以封十年。</p>
+      </label>
+
+      <div class="cap-field" data-anon-wrap <%= mode === 'public' ? '' : 'hidden' %>>
+        <label class="cap-check"><input type="checkbox" name="anonymous" value="1"><span>匿名投信（对外只显示「匿名访客」）</span></label>
+      </div>
+
+      <div class="cap-form-foot">
+        <span class="cap-rule-hint" style="margin:0;">封存后，就交给时间吧。</span>
+        <button class="cap-btn cap-btn--primary" type="submit">封存这封信</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<script src="/js/capsule.js?v=1.0.0" defer></script>
+<%- include('partials/footer') %>

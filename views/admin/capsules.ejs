@@ -1,0 +1,104 @@
+<%- include('_top') %>
+
+<%
+  var statusLabel = {
+    pending: '待审核',
+    sealed: '已封存',
+    opened: '已公开',
+    rejected: '已驳回',
+    removed: '已删除'
+  };
+%>
+
+<section class="panel">
+  <div class="panel__head">
+    <h2>时光信箱 <span class="muted"><%= counts.all %></span></h2>
+    <p class="hint">待审核 <%= counts.pending %> · 已封存 <%= counts.sealed %> · 已公开 <%= counts.opened %></p>
+  </div>
+
+  <div class="filter-bar" style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;">
+    <% [
+      ['all', '全部'], ['pending', '待审核'], ['sealed', '已封存'], ['opened', '已公开'], ['rejected', '已驳回'], ['removed', '已删除']
+    ].forEach(function (pair) { %>
+      <a class="btn btn-sm <%= status === pair[0] ? 'btn-primary' : 'btn-ghost' %>"
+         href="/admin/capsules?status=<%= pair[0] %><%= scopeFilter !== 'all' ? '&scope=' + scopeFilter : '' %>"><%= pair[1] %></a>
+    <% }) %>
+    <span style="flex:1"></span>
+    <% [['all', '全部类型'], ['public', '公开信'], ['private', '私密胶囊']].forEach(function (pair) { %>
+      <a class="btn btn-xs <%= scopeFilter === pair[0] ? 'btn-primary' : 'btn-ghost' %>"
+         href="/admin/capsules?scope=<%= pair[0] %><%= status !== 'all' ? '&status=' + status : '' %>"><%= pair[1] %></a>
+    <% }) %>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table class="admin-table" style="width:100%;">
+      <thead>
+        <tr>
+          <th>类型</th>
+          <th>标题</th>
+          <th>作者</th>
+          <th>封存日期</th>
+          <th>解封日期</th>
+          <th>状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% capsules.forEach(function (item) { %>
+          <tr>
+            <td><%= item.scope === 'private' ? '私密胶囊' : '公开信' %></td>
+            <td>
+              <strong><%= item.title %></strong>
+              <% if (item.scope === 'public' && item.status === 'pending') { %>
+                <details style="margin-top:6px;">
+                  <summary class="text-link">查看正文（审核）</summary>
+                  <p class="hint" style="white-space:pre-wrap;word-break:break-word;margin-top:6px;"><%= item.content %></p>
+                </details>
+              <% } %>
+            </td>
+            <td>
+              <% if (item.anonymous) { %>匿名访客<small class="muted" style="display:block;">实为 <%= item.ownerName || (item.ownerId ? '用户 ' + item.ownerId : '访客') %></small><% } else { %><%= item.ownerName || '匿名访客' %><% } %>
+            </td>
+            <td><%= h.fmtDate(item.sealedAt) %></td>
+            <td><%= h.fmtDate(item.openAt) %></td>
+            <td><span class="badge <%= item.status === 'pending' ? 'badge--warn' : item.status === 'opened' ? 'badge--ok' : '' %>"><%= statusLabel[item.status] || item.status %></span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <% if (item.scope === 'public' && item.status === 'pending') { %>
+                  <form action="/admin/capsules/<%= item.id %>/approve" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn btn-primary btn-xs" type="submit">放行</button>
+                  </form>
+                  <form action="/admin/capsules/<%= item.id %>/reject" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn btn-ghost btn-xs" type="submit">驳回</button>
+                  </form>
+                <% } %>
+                <% if (item.scope === 'private' && item.status === 'sealed') { %>
+                  <form action="/admin/capsules/<%= item.id %>/open" method="post" class="inline-form">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn btn-primary btn-xs" type="submit">提前解封</button>
+                  </form>
+                <% } %>
+                <% if (item.status === 'pending' || item.status === 'sealed') { %>
+                  <details>
+                    <summary class="btn btn-danger btn-xs" style="cursor:pointer;">删除</summary>
+                    <form action="/admin/capsules/<%= item.id %>/delete" method="post" class="inline-form" style="margin-top:6px;">
+                      <input type="hidden" name="_csrf" value="<%= csrf %>">
+                      <button class="btn btn-danger btn-xs" type="submit">确认删除</button>
+                    </form>
+                  </details>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (!capsules.length) { %>
+          <tr><td colspan="7"><div class="empty-state empty-state--sm"><p>还没有信件。</p></div></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('_bottom') %>

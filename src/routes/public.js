@@ -357,7 +357,7 @@ router.get('/sitemap', (req, res) => {
 });
 
 router.get('/sitemap.xml', (req, res) => {
-  const urls = ['/', '/posts', '/archive', '/tags', '/legal', '/tools', '/about', '/guestbook', '/subscribe', '/sitemap'].map(
+  const urls = ['/', '/posts', '/archive', '/tags', '/legal', '/tools', '/about', '/guestbook', '/capsule', '/subscribe', '/sitemap'].map(
     (path) => `  <url><loc>${SITE_URL}${path}</loc></url>`
   );
   models.publishedPosts().forEach((post) => {

@@ -520,4 +520,56 @@ router.post('/settings', (req, res) => {
   res.redirect('/admin/settings');
 });
 
+/* ------------------------------- 时光信箱审核 ------------------------------- */
+
+router.get('/capsules', (req, res) => {
+  const scope = ['private', 'public'].includes(req.query.scope) ? req.query.scope : 'all';
+  const status = ['pending', 'sealed', 'opened', 'rejected', 'removed'].includes(req.query.status)
+    ? req.query.status : 'all';
+  const all = models.allCapsules();
+  const list = all.filter((item) => (scope === 'all' || item.scope === scope) && (status === 'all' || item.status === status));
+  res.render('admin/capsules', {
+    title: '信箱管理',
+    capsules: list,
+    counts: {
+      all: all.length,
+      pending: all.filter((item) => item.status === 'pending').length,
+      sealed: all.filter((item) => item.status === 'sealed').length,
+      opened: all.filter((item) => item.status === 'opened').length,
+    },
+    scopeFilter: scope,
+    status,
+    nav: 'capsules',
+  });
+});
+
+router.post('/capsules/:id/approve', (req, res) => {
+  const doc = models.capsuleById(req.params.id);
+  const updated = doc && models.reviewCapsule(doc, 'approve', req.user.id);
+  req.flash(updated ? 'success' : 'error', updated ? '已放行，等待解封日期。' : '这封信当前不能放行。');
+  res.redirect('/admin/capsules');
+});
+
+router.post('/capsules/:id/reject', (req, res) => {
+  const doc = models.capsuleById(req.params.id);
+  const updated = doc && models.reviewCapsule(doc, 'reject', req.user.id);
+  req.flash(updated ? 'success' : 'error', updated ? '已驳回这封公开信。' : '这封信当前不能驳回。');
+  res.redirect('/admin/capsules');
+});
+
+router.post('/capsules/:id/open', (req, res) => {
+  const doc = models.capsuleById(req.params.id);
+  models.effectiveStatus(doc);
+  const updated = doc && doc.scope === 'private' && models.openCapsule(doc, req.user.id);
+  req.flash(updated ? 'success' : 'error', updated ? '已提前解封。' : '这封信不能提前解封。');
+  res.redirect('/admin/capsules');
+});
+
+router.post('/capsules/:id/delete', (req, res) => {
+  const doc = models.capsuleById(req.params.id);
+  const updated = doc && models.removeCapsule(doc);
+  req.flash(updated ? 'success' : 'error', updated ? '已移除这封信。' : '这封信当前不能删除。');
+  res.redirect('/admin/capsules');
+});
+
 module.exports = router;

@@ -1,0 +1,132 @@
+<%- include('partials/head', { bodyClass: 'page-capsule page-capsule', pageStyles: '/css/capsule.css?v=1.0.0' }) %>
+<div class="cap-sweep" aria-hidden="true"></div>
+<%- include('partials/header') %>
+
+<main id="main" class="page cap-page">
+  <div class="cap-shell">
+    <header class="cap-head">
+      <div>
+        <p class="cap-eyebrow">TIME CAPSULE · LETTER</p>
+        <h1><%= capsule.title %></h1>
+        <p class="cap-sub">
+          <% if (capsule.scope === 'private') { %>写给未来的自己<% } else { %>来自公共信箱<% } %>
+          · <%= capsule.ownerName %>
+        </p>
+      </div>
+      <a class="cap-btn cap-btn--ghost" href="/capsule">返回信箱</a>
+    </header>
+
+    <%
+      var isPrivate = capsule.scope === 'private';
+      var isSealed = capsule.status === 'sealed';
+      var isOpened = capsule.status === 'opened';
+      var openDate = h.fmtDate(capsule.openAt);
+    %>
+
+    <% if (isOpened) { %>
+      <img class="cap-detail-img" src="/img/capsule/capsule-opening.jpg" alt="沿着暖光缝隙打开的金属时间胶囊" width="1200" height="686" loading="lazy">
+    <% } else { %>
+      <img class="cap-detail-img" src="/img/capsule/capsule-public.jpg" alt="深蓝舱内悬浮的微光信封墙" width="720" height="897" loading="lazy">
+    <% } %>
+
+    <div class="cap-error" data-cap-error hidden role="alert"></div>
+
+    <article class="cap-card <%= isSealed || capsule.status === 'pending' ? 'cap-card--accent' : '' %>">
+      <% if (isPrivate && isSealed) { %>
+        <%/* 未到期：此分支不引用 capsule.content，正文绝不进入 HTML 源码 */%>
+        <div class="cap-seal-wrap">
+          <svg class="cap-seal" data-cap-seal viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" stroke="#52a8ff" stroke-width="1.6" stroke-opacity="0.7"/>
+            <circle cx="48" cy="48" r="34" stroke="#52a8ff" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.5"/>
+            <circle cx="48" cy="48" r="20" fill="#0a0f1c" stroke="#ff8a4c" stroke-width="1.4"/>
+            <path d="M48 37v22M37 48h22" stroke="#ff8a4c" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <div class="cap-seal-state" role="status">
+            <strong>已封存 · <%= openDate %> 解封</strong>
+            <span>还没到时间。到那天，它会自己打开。</span>
+          </div>
+        </div>
+        <div class="cap-countdown" data-countdown data-open-at="<%= capsule.openAt %>" data-server-now="<%= serverNow %>" aria-live="off">
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="d">00</span><span class="cap-cd-label">天</span></span>
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="h">00</span><span class="cap-cd-label">时</span></span>
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="m">00</span><span class="cap-cd-label">分</span></span>
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="s">00</span><span class="cap-cd-label">秒</span></span>
+          <span class="cap-cd-live" data-cd-live aria-live="polite"></span>
+        </div>
+        <div class="cap-detail-meta">
+          <span>封存于 <%= h.fmtDate(capsule.sealedAt) %></span>
+          <span>只有你自己能读到</span>
+        </div>
+
+      <% } else if (isPrivate && isOpened) { %>
+        <div class="cap-seal-wrap">
+          <svg class="cap-seal" data-cap-seal viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" stroke="#52a8ff" stroke-width="1.6" stroke-opacity="0.7"/>
+            <circle cx="48" cy="48" r="34" stroke="#ff8a4c" stroke-width="1" stroke-dasharray="3 5" stroke-opacity="0.6"/>
+            <path d="M30 58 48 38l18 20-18 8-18-8Z" stroke="#ff8a4c" stroke-width="1.5"/>
+          </svg>
+          <div class="cap-seal-state" role="status" data-open-status>
+            <strong>时间到了。这封信现在属于你了。</strong>
+            <span>已封存 · <%= openDate %> 解封</span>
+          </div>
+        </div>
+        <div class="cap-countdown" data-countdown data-open-at="<%= capsule.openAt %>" data-server-now="<%= serverNow %>" aria-live="off">
+          <span class="cap-cd-done">已到期 · 去拆封</span>
+        </div>
+        <form class="cap-status-bar" action="/capsule/<%= capsule.id %>/open" method="post" data-open-form>
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <button class="cap-btn cap-btn--primary" type="submit" data-open-btn>拆开看看</button>
+        </form>
+        <div class="cap-body" data-cap-body hidden><%= capsule.content %></div>
+
+      <% } else if (capsule.status === 'pending') { %>
+        <div class="cap-seal-wrap">
+          <svg class="cap-seal" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" stroke="#52a8ff" stroke-width="1.6" stroke-opacity="0.7"/>
+            <circle cx="48" cy="48" r="20" fill="#0a0f1c" stroke="#52a8ff" stroke-width="1.4"/>
+            <path d="M48 37v22M37 48h22" stroke="#52a8ff" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <div class="cap-seal-state" role="status">
+            <strong>审核中，通过后按日期公开。</strong>
+            <span>预计公开日期：<%= openDate %></span>
+          </div>
+        </div>
+        <div class="cap-detail-meta"><span>封存于 <%= h.fmtDate(capsule.sealedAt) %></span><span>投信人：<%= capsule.ownerName %></span></div>
+
+      <% } else if (isSealed) { %>
+        <div class="cap-seal-wrap">
+          <svg class="cap-seal" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <circle cx="48" cy="48" r="42" stroke="#52a8ff" stroke-width="1.6" stroke-opacity="0.7"/>
+            <circle cx="48" cy="48" r="20" fill="#0a0f1c" stroke="#ff8a4c" stroke-width="1.4"/>
+            <path d="M48 37v22M37 48h22" stroke="#ff8a4c" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <div class="cap-seal-state" role="status">
+            <strong>已放行，将在 <%= openDate %> 公开。</strong>
+            <span>已封存，等到那天，所有人都能读到它。</span>
+          </div>
+        </div>
+        <div class="cap-countdown" data-countdown data-open-at="<%= capsule.openAt %>" data-server-now="<%= serverNow %>" aria-live="off">
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="d">00</span><span class="cap-cd-label">天</span></span>
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="h">00</span><span class="cap-cd-label">时</span></span>
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="m">00</span><span class="cap-cd-label">分</span></span>
+          <span class="cap-cd-unit"><span class="cap-cd-num" data-unit="s">00</span><span class="cap-cd-label">秒</span></span>
+          <span class="cap-cd-live" data-cd-live aria-live="polite"></span>
+        </div>
+
+      <% } else { %>
+        <div class="cap-seal-state" role="status">
+          <strong>这封信在 <%= openDate %> 公开了。</strong>
+          <span>来自 <%= capsule.ownerName %></span>
+        </div>
+        <div class="cap-body is-visible"><%= capsule.content %></div>
+        <div class="cap-detail-meta">
+          <span>封存于 <%= h.fmtDate(capsule.sealedAt) %></span>
+          <span>阅读 <%= capsule.readCount %> 次</span>
+        </div>
+      <% } %>
+    </article>
+  </div>
+</main>
+
+<script src="/js/capsule.js?v=1.0.0" defer></script>
+<%- include('partials/footer') %>

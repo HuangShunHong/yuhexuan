@@ -405,6 +405,148 @@ function categoryUsage(userId, name) {
   return coll('transactions').filter((item) => item.userId === userId && item.category === name).length;
 }
 
+/* ------------------------------------------------------------------ */
+/* 时光信箱                                                            */
+/* ------------------------------------------------------------------ */
+
+const CAPSULE_COLL = 'capsules';
+
+/**
+ * 惰性解封：sealed 且已过 openAt 时落库为 opened，返回有效状态字符串。
+ * 不写定时任务、不加 cron，服务器重启不会丢解封进度。
+ */
+function effectiveStatus(capsule) {
+  if (!capsule) return null;
+  if (capsule.status === 'sealed' && new Date(capsule.openAt).getTime() <= Date.now()) {
+    db.update(CAPSULE_COLL, capsule.id, {
+      status: 'opened',
+      openedAt: capsule.openAt,
+      readCount: Number(capsule.readCount || 0),
+    });
+    return 'opened';
+  }
+  return capsule.status;
+}
+
+/** 归属与可见性判定：未到期正文绝不进入返回值，非作者绝不获得 ownerId */
+function visibleCapsuleTo(capsule, user) {
+  if (!capsule) return null;
+  const status = effectiveStatus(capsule);
+  if (status === 'rejected' || status === 'removed') return null;
+
+  const base = {
+    id: capsule.id,
+    scope: capsule.scope,
+    title: capsule.title,
+    ownerName: capsule.scope === 'public' && capsule.anonymous ? '匿名访客' : capsule.ownerName,
+    anonymous: Boolean(capsule.anonymous),
+    sealedAt: capsule.sealedAt,
+    openAt: capsule.openAt,
+    status,
+    openedAt: capsule.openedAt || null,
+    readCount: Number(capsule.readCount || 0),
+    createdAt: capsule.createdAt,
+    updatedAt: capsule.updatedAt,
+    content: null,
+  };
+
+  if (capsule.scope === 'private') {
+    if (!user) return null;
+    const isOwner = capsule.ownerId === user.id;
+    const isAdmin = user.role === 'admin';
+    if (!isOwner && !isAdmin) return null;
+    if (status === 'opened') base.content = capsule.content || '';
+    if (isOwner) base.ownerId = capsule.ownerId;
+    return base;
+  }
+
+  if (status === 'opened') base.content = capsule.content || '';
+  return base;
+}
+
+function capsuleById(id) {
+  return db.collection(CAPSULE_COLL).find((item) => item.id === id) || null;
+}
+
+function capsulesOfUser(userId) {
+  return db.collection(CAPSULE_COLL)
+    .filter((item) => item.scope === 'private' && item.ownerId === userId && item.status !== 'removed')
+    .map((item) => {
+      effectiveStatus(item);
+      return item;
+    })
+    .sort((a, b) => new Date(a.openAt) - new Date(b.openAt));
+}
+
+function pendingPublicCapsules() {
+  return db.collection(CAPSULE_COLL)
+    .filter((item) => item.scope === 'public' && item.status === 'pending')
+    .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+}
+
+function publicCapsules({ limit = 50 } = {}) {
+  return db.collection(CAPSULE_COLL)
+    .filter((item) => item.scope === 'public')
+    .map((item) => {
+      effectiveStatus(item);
+      return item;
+    })
+    .filter((item) => item.status === 'opened')
+    .sort((a, b) => new Date(b.openAt) - new Date(a.openAt))
+    .slice(0, limit);
+}
+
+function allCapsules() {
+  return db.collection(CAPSULE_COLL).slice().map((item) => {
+    effectiveStatus(item);
+    return item;
+  });
+}
+
+function createCapsule(doc) {
+  return db.insert(CAPSULE_COLL, doc);
+}
+
+function sealCapsule(doc, adminUserId = null) {
+  if (!doc || doc.scope !== 'public' || doc.status !== 'pending') return null;
+  return db.update(CAPSULE_COLL, doc.id, {
+    status: 'sealed',
+    reviewedAt: new Date().toISOString(),
+    reviewedBy: adminUserId,
+  });
+}
+
+function openCapsule(doc, openedById = null) {
+  if (!doc || doc.scope !== 'private') return null;
+  if (doc.status === 'opened') return doc; // 重复拆封幂等
+  if (doc.status !== 'sealed') return null;
+  return db.update(CAPSULE_COLL, doc.id, {
+    status: 'opened',
+    openedAt: new Date().toISOString(),
+    openedBy: openedById,
+    readCount: Number(doc.readCount || 0) + 1,
+  });
+}
+
+function reviewCapsule(doc, action, adminUserId) {
+  if (!doc || doc.scope !== 'public') return null;
+  if (action === 'approve') return sealCapsule(doc, adminUserId);
+  if (action === 'reject') {
+    if (doc.status !== 'pending') return null;
+    return db.update(CAPSULE_COLL, doc.id, {
+      status: 'rejected',
+      reviewedAt: new Date().toISOString(),
+      reviewedBy: adminUserId,
+    });
+  }
+  return null;
+}
+
+function removeCapsule(doc) {
+  if (!doc || !['pending', 'sealed'].includes(doc.status)) return null;
+  return db.update(CAPSULE_COLL, doc.id, { status: 'removed' });
+}
+
 module.exports = {
   DEFAULT_SETTINGS,
   getSettings,
@@ -440,4 +582,16 @@ module.exports = {
   categoryUsage,
   monthRange,
   fmtMonth,
+  effectiveStatus,
+  visibleCapsuleTo,
+  capsuleById,
+  capsulesOfUser,
+  pendingPublicCapsules,
+  publicCapsules,
+  allCapsules,
+  createCapsule,
+  sealCapsule,
+  openCapsule,
+  reviewCapsule,
+  removeCapsule,
 };

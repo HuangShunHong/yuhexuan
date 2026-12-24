@@ -47,7 +47,7 @@ app.use((req, res, next) => {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
   // 登录态相关页面与接口不进入浏览器/中间缓存
-  if (/^\/(admin|ledger|notifications|profile|travel|xiaoyu|christmas|api|login|register|setup)(\/|$)/.test(req.path)) {
+  if (/^\/(admin|ledger|notifications|profile|travel|xiaoyu|christmas|capsule|api|login|register|setup)(\/|$)/.test(req.path)) {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Pragma', 'no-cache');
   }
@@ -145,6 +145,7 @@ app.use('/xiaoyu/api', (req, res, next) => {
 app.use(auth.csrfProtection);
 
 app.use('/', require('./routes/public'));
+app.use('/', require('./routes/capsule'));
 app.use('/', require('./routes/legal'));
 app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/monitor'));
