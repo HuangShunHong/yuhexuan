@@ -39,7 +39,7 @@ app.use((req, res, next) => {
     'Content-Security-Policy',
     "default-src 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; " +
       "script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self'; " +
-      "frame-ancestors 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'"
+      "frame-ancestors 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
   );
   res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();

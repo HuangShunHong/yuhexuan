@@ -395,5 +395,45 @@
 </script>
 <script src="/js/orbit.js?v=2.0.0" defer></script>
 <script src="/js/app.js?v=1.7.0" defer></script>
+
+<% if (typeof showChristmas !== 'undefined' && showChristmas) { %>
+<style>
+  .xmas-popup { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .xmas-popup__backdrop { position: absolute; inset: 0; background: rgba(8, 10, 18, .72); backdrop-filter: blur(6px); }
+  .xmas-popup__panel { position: relative; width: min(1080px, 96vw); height: min(760px, 88vh); border-radius: 18px; overflow: hidden; background: #f8f4ea; box-shadow: 0 30px 90px rgba(0, 0, 0, .45); }
+  .xmas-popup__frame { display: block; width: 100%; height: 100%; border: 0; }
+  .xmas-popup__close { position: absolute; top: 10px; right: 12px; z-index: 3; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .94); color: #3b3a35; font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 2px 12px rgba(0, 0, 0, .2); }
+  .xmas-popup__close:hover { background: #fff; }
+  @media (max-width: 720px) {
+    .xmas-popup { padding: 0; }
+    .xmas-popup__panel { width: 100vw; height: 100vh; border-radius: 0; }
+    .xmas-popup__close { top: 8px; right: 8px; width: 40px; height: 40px; }
+  }
+</style>
+<div class="xmas-popup" id="xmasPopup" role="dialog" aria-modal="true" aria-label="Merry Christmas 手势交互圣诞树">
+  <div class="xmas-popup__backdrop" data-xmas-close></div>
+  <div class="xmas-popup__panel">
+    <button type="button" class="xmas-popup__close" id="xmasClose" aria-label="关闭圣诞树弹窗">×</button>
+    <iframe class="xmas-popup__frame" src="/christmas?popup=1" title="手势交互 3D 圣诞树" allow="camera"></iframe>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var popup = document.getElementById('xmasPopup');
+  if (!popup) return;
+  var priorOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  function close() {
+    if (!popup.parentNode) return;
+    popup.parentNode.removeChild(popup);
+    document.body.style.overflow = priorOverflow;
+  }
+  document.getElementById('xmasClose').addEventListener('click', close);
+  popup.querySelector('[data-xmas-close]').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+<% } %>
 </body>
 </html>

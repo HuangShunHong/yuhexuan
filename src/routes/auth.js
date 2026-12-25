@@ -5,11 +5,10 @@ const db = require('../db');
 const models = require('../models');
 const auth = require('../auth');
 const seed = require('../seed');
-const { isChristmasDay } = require('../christmas');
-
 const router = express.Router();
 
-const loginHome = () => (isChristmasDay() ? '/christmas' : '/');
+// 登录成功统一回首页；开放日的圣诞树弹窗由首页入口负责呈现
+const loginHome = () => '/';
 
 const USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{2,20}$/;
 

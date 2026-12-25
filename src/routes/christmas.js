@@ -13,6 +13,7 @@ router.get('/christmas', (req, res, next) => {
 }, (req, res) => {
   res.render('christmas', {
     title: 'Merry Christmas · 手势交互圣诞树',
+    popup: req.query.popup === '1',
   });
 });
 
