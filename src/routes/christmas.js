@@ -6,7 +6,7 @@ const { isChristmasDay } = require('../christmas');
 
 const router = express.Router();
 
-// 非 10 月 25 日直接落到 404；开放日仅登录用户可进入
+// 非 12 月 25 日直接落到 404；开放日仅登录用户可进入
 router.get('/christmas', (req, res, next) => {
   if (!isChristmasDay()) return next('route');
   return requireLogin(req, res, next);
