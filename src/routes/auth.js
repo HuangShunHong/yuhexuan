@@ -5,8 +5,11 @@ const db = require('../db');
 const models = require('../models');
 const auth = require('../auth');
 const seed = require('../seed');
+const { isChristmasDay } = require('../christmas');
 
 const router = express.Router();
+
+const loginHome = () => (isChristmasDay() ? '/christmas' : '/');
 
 const USERNAME_RE = /^[a-zA-Z0-9_\u4e00-\u9fa5]{2,20}$/;
 
@@ -28,7 +31,7 @@ function safeNext(value) {
 /* ------------------------------- 登录 ------------------------------- */
 
 router.get('/login', (req, res) => {
-  if (req.user) return res.redirect('/');
+  if (req.user) return res.redirect(loginHome());
   res.render('login', { title: '登录', next: safeNext(req.query.next) });
 });
 
@@ -50,7 +53,7 @@ router.post('/login', auth.loginLimiter, (req, res) => {
   auth.clearLoginAttempts(req);
   req.login(user);
   req.flash('success', `欢迎回来，${user.displayName || user.username}。`);
-  res.redirect(next);
+  res.redirect(decodeURIComponent(next) === '/' ? loginHome() : next);
 });
 
 /* ------------------------------- 注册 ------------------------------- */
