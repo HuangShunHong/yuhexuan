@@ -3,6 +3,7 @@
 
 <style>
   .christmas-wrap { padding: 18px 0 32px; }
+  .christmas-shell { position: relative; }
   .christmas-stage {
     position: relative;
     height: min(78vh, 760px);
@@ -14,7 +15,7 @@
     box-shadow: 0 18px 48px rgba(72, 63, 46, .08);
     user-select: none;
   }
-  .christmas-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  .christmas-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; -webkit-user-select: none; }
   .christmas-stage canvas:active { cursor: grabbing; }
   .christmas-title {
     position: absolute; top: 1.6%; left: 0; right: 0; text-align: center;
@@ -24,8 +25,9 @@
     text-shadow: 0 2px 14px rgba(179, 45, 56, .12);
     pointer-events: none; z-index: 3;
   }
+  .christmas-panel { pointer-events: none; }
   .christmas-hint {
-    position: absolute; left: 22px; bottom: 22px; z-index: 4;
+    position: absolute; left: 22px; bottom: 22px; z-index: 4; pointer-events: auto;
     font-size: 13px; line-height: 1.9; color: #5f5a4e;
     background: rgba(255, 253, 247, .82); backdrop-filter: blur(6px);
     border: 1px solid rgba(214, 205, 187, .75); border-radius: 12px;
@@ -37,8 +39,9 @@
   .christmas-hint .dot-b { background: #d9534f; }
   .christmas-hint .dot-c { background: #3d8b5f; }
   .christmas-hint small { display: block; margin-top: 6px; color: #8a8375; font-size: 12px; }
+  .christmas-hint .hint-touch { display: none; }
   .christmas-bar {
-    position: absolute; right: 20px; bottom: 22px; z-index: 4;
+    position: absolute; right: 20px; bottom: 22px; z-index: 4; pointer-events: auto;
     display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
     max-width: min(430px, 52vw);
   }
@@ -94,35 +97,58 @@
   }
   .christmas-modal__cap { text-align: center; font-size: 12px; color: #7b7264; padding-top: 8px; }
   .christmas-foot { margin-top: 12px; font-size: 12px; color: #8c8577; text-align: center; }
-  @media (max-width: 720px) {
-    .christmas-stage { min-height: 500px; height: 68vh; }
-    .christmas-hint { left: 12px; bottom: 12px; font-size: 11px; padding: 8px 10px; max-width: 60vw; }
-    .christmas-bar { right: 12px; bottom: 12px; max-width: 42vw; gap: 5px; }
-    .christmas-btn { padding: 7px 9px; font-size: 11px; }
-    .christmas-status { top: 10px; right: 10px; font-size: 11px; }
-    .christmas-cam { top: 44px; right: 10px; width: 90px; height: 68px; }
+  /* 手机与平板：状态、说明、控件移至舞台下方流式排布，不遮挡 3D 树 */
+  @media (max-width: 1024px), (pointer: coarse) {
+    .christmas-stage { height: min(62vh, 580px); min-height: 380px; }
+    .christmas-status { position: static; margin: 12px 0 0; max-width: 100%; }
+    .christmas-panel { position: static; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .christmas-hint, .christmas-bar { position: static; max-width: none; }
+    .christmas-bar { justify-content: flex-start; }
+    .christmas-btn { min-height: 40px; padding: 9px 13px; }
+    .christmas-hint .hint-desktop { display: none; }
+    .christmas-hint .hint-touch { display: block; }
+  }
+  @media (max-width: 600px) {
+    .christmas-stage { height: min(58vh, 500px); min-height: 340px; }
+    .christmas-title { font-size: clamp(26px, 7.4vw, 40px); top: 2%; }
+    .christmas-hint { font-size: 12px; line-height: 1.75; padding: 10px 12px; }
+    .christmas-bar { gap: 6px; }
+    .christmas-btn { font-size: 12px; padding: 8px 11px; min-height: 38px; }
+    .christmas-status { font-size: 11px; padding: 6px 10px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .christmas-stage { height: min(72vh, 360px); min-height: 250px; }
+    .christmas-hint > div:not(:first-child) { display: none; }
   }
 </style>
 
 <div class="container christmas-wrap">
-  <div class="christmas-stage" id="christmasStage">
-    <div class="christmas-title">Merry Christmas</div>
-    <div class="christmas-status"><span class="christmas-status__dot" id="camDot"></span><span id="statusText">自动 3D 旋转中 · 键盘 1 / 2 / 3 · 鼠标拖拽</span></div>
-    <div class="christmas-cam" id="camBox"><video id="camVideo" playsinline muted></video></div>
-    <div class="christmas-toast" id="toast" role="status" aria-live="polite"></div>
-    <canvas id="christmasCanvas" aria-label="手势交互 3D 圣诞树"></canvas>
-    <div class="christmas-hint">
-      <div><span class="dot dot-a"></span><strong>握拳</strong>：树枝聚合为圣诞树</div>
-      <div><span class="dot dot-b"></span><strong>张开手掌</strong>：圣诞树散开旋转，左右移动手掌可旋转</div>
-      <div><span class="dot dot-c"></span><strong>捏合（拇指 + 食指）</strong>：抓出一张照片放大</div>
-      <small>静置时自动 3D 旋转；无摄像头时用键盘 1 / 2 / 3 切换状态，鼠标拖拽旋转</small>
+  <div class="christmas-shell">
+    <div class="christmas-stage" id="christmasStage">
+      <div class="christmas-title">Merry Christmas</div>
+      <div class="christmas-cam" id="camBox"><video id="camVideo" playsinline muted></video></div>
+      <div class="christmas-toast" id="toast" role="status" aria-live="polite"></div>
+      <canvas id="christmasCanvas" aria-label="手势交互 3D 圣诞树"></canvas>
     </div>
-    <div class="christmas-bar">
-      <button type="button" class="christmas-btn christmas-btn--primary" id="camBtn">开启摄像头手势</button>
-      <button type="button" class="christmas-btn" id="photoBtn">换成我的照片</button>
-      <button type="button" class="christmas-btn is-on" id="autoSpinBtn">暂停自动旋转</button>
-      <button type="button" class="christmas-btn" id="resetBtn">重置</button>
-      <input type="file" id="photoInput" accept="image/*" hidden>
+    <div class="christmas-status"><span class="christmas-status__dot" id="camDot"></span><span id="statusText">自动 3D 旋转中 · 拖动旋转 · 点按钮切换</span></div>
+    <div class="christmas-panel">
+      <div class="christmas-hint">
+        <div><span class="dot dot-a"></span><strong>握拳</strong>：树枝聚合为圣诞树</div>
+        <div><span class="dot dot-b"></span><strong>张开手掌</strong>：圣诞树散开旋转，左右移动手掌可旋转</div>
+        <div><span class="dot dot-c"></span><strong>捏合（拇指 + 食指）</strong>：抓出一张照片放大</div>
+        <small class="hint-desktop">静置时自动 3D 旋转；无摄像头时用键盘 1 / 2 / 3 切换状态，鼠标拖拽旋转</small>
+        <small class="hint-touch">静置时自动 3D 旋转；手指拖动可旋转，点下方按钮切换状态</small>
+      </div>
+      <div class="christmas-bar">
+        <button type="button" class="christmas-btn christmas-btn--primary" id="camBtn">开启摄像头手势</button>
+        <button type="button" class="christmas-btn" id="gatherBtn">聚合</button>
+        <button type="button" class="christmas-btn" id="scatterBtn">散开</button>
+        <button type="button" class="christmas-btn" id="pickBtn">抓张照片</button>
+        <button type="button" class="christmas-btn" id="photoBtn">换成我的照片</button>
+        <button type="button" class="christmas-btn is-on" id="autoSpinBtn">暂停自动旋转</button>
+        <button type="button" class="christmas-btn" id="resetBtn">重置</button>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+      </div>
     </div>
   </div>
   <p class="christmas-foot">照片只在你的浏览器里读取与显示，不会上传到服务器 · 仅限 10 月 25 日登录可见</p>
@@ -150,6 +176,9 @@
   var camBtn = document.getElementById('camBtn');
   var photoBtn = document.getElementById('photoBtn');
   var photoInput = document.getElementById('photoInput');
+  var gatherBtn = document.getElementById('gatherBtn');
+  var scatterBtn = document.getElementById('scatterBtn');
+  var pickBtn = document.getElementById('pickBtn');
   var autoSpinBtn = document.getElementById('autoSpinBtn');
   var resetBtn = document.getElementById('resetBtn');
   var toastEl = document.getElementById('toast');
@@ -174,8 +203,9 @@
   }
 
   /* ------------------------------ 场景与灯光 ------------------------------ */
+  var isCompact = window.matchMedia && (window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches);
   var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -191,7 +221,7 @@
   var keyLight = new THREE.DirectionalLight(0xfff1d4, 0.86);
   keyLight.position.set(-5, 9, 7);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.mapSize.set(isCompact ? 512 : 1024, isCompact ? 512 : 1024);
   keyLight.shadow.camera.left = -7; keyLight.shadow.camera.right = 7;
   keyLight.shadow.camera.top = 9; keyLight.shadow.camera.bottom = -2;
   keyLight.shadow.bias = -0.0008;
@@ -255,7 +285,7 @@
   var tmpObj = new THREE.Object3D();
   for (var b = 0; b < branches.length; b += 1) {
     var br = branches[b];
-    var n = Math.max(14, Math.round(br.len * 27));
+    var n = Math.max(12, Math.round(br.len * (isCompact ? 19 : 27)));
     for (var k = 0; k < n; k += 1) {
       var s = (k + 0.5) / n;
       var dist = 0.08 + s * br.len;
@@ -528,7 +558,7 @@
   }
   syncAutoBtn();
   window.__christmasState = function () { return { autoSpin: autoSpinOn, rotation: treeGroup.rotation.y, spread: spread, dragging: dragging }; };
-  if (reducedMotion) setStatus('已按系统设置暂停自动旋转 · 键盘 1 / 2 / 3 · 鼠标拖拽', false);
+  if (reducedMotion) setStatus('已按系统设置暂停自动旋转 · 拖动旋转 · 点按钮切换', false);
 
   function applySpread(k) {
     if (Math.abs(k - spreadApplied) < 0.0005) return;
@@ -617,31 +647,39 @@
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    camera.fov = camera.aspect < 0.95 ? 46 : 38;
     camera.updateProjectionMatrix();
     wake(200);
   }
   window.addEventListener('resize', resize);
   resize();
 
-  /* ------------------------------ 键盘与鼠标兜底 ------------------------------ */
-  var dragging = false, lastX = 0, lastY = 0;
+  /* ------------------------------ 触摸、鼠标与键盘兜底 ------------------------------ */
+  var dragging = false, lastX = 0, lastY = 0, activePointer = null;
   canvas.addEventListener('pointerdown', function (e) {
+    if (e.isPrimary === false || activePointer !== null) return;
+    activePointer = e.pointerId;
     dragging = true; lastX = e.clientX; lastY = e.clientY;
     canvas.setPointerCapture(e.pointerId);
     pauseAuto(2200);
     wake(600);
   });
   canvas.addEventListener('pointermove', function (e) {
-    if (!dragging) return;
+    if (!dragging || e.pointerId !== activePointer) return;
     var dx = e.clientX - lastX;
     lastX = e.clientX; lastY = e.clientY;
     treeGroup.rotation.y += dx * 0.008;
     pauseAuto(2200);
     wake(650);
   });
-  function endDrag() { dragging = false; pauseAuto(1600); wake(200); }
+  function endDrag(e) {
+    if (e && e.pointerId !== activePointer) return;
+    activePointer = null;
+    dragging = false; pauseAuto(1600); wake(200);
+  }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('lostpointercapture', endDrag);
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
     camera.position.z = Math.max(8.2, Math.min(15.5, camera.position.z + e.deltaY * 0.006));
@@ -649,6 +687,9 @@
     wake(400);
   }, { passive: false });
 
+  gatherBtn.addEventListener('click', function () { setState(0); });
+  scatterBtn.addEventListener('click', function () { setState(1); });
+  pickBtn.addEventListener('click', function () { pickPhoto(); });
   autoSpinBtn.addEventListener('click', function () {
     autoSpinOn = !autoSpinOn;
     autoPauseUntil = 0;
