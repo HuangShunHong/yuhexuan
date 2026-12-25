@@ -6,7 +6,7 @@ const models = require('../models');
 const utils = require('../utils');
 const { renderMarkdown } = require('../markdown');
 const { requireLogin } = require('../auth');
-const { isChristmasDay, christmasDayKey } = require('../christmas');
+const { isChristmasDay, christmasPopupKey } = require('../christmas');
 
 const router = express.Router();
 
@@ -41,8 +41,8 @@ function render404(res) {
 router.get('/', (req, res) => {
   // 开放日：已登录用户「自动登录进站」（Cookie 恢复会话，不经过 /login）当天首次弹出圣诞树弹窗。
   // 会话里的日期标记保证一天只弹一次，叉掉后刷新或再进站都不再打扰，也不影响浏览首页。
-  const showChristmas = isChristmasDay() && Boolean(req.user) && req.session.xmasDay !== christmasDayKey();
-  if (showChristmas) req.session.xmasDay = christmasDayKey();
+  const showChristmas = isChristmasDay() && Boolean(req.user) && req.session.xmasDay !== christmasPopupKey();
+  if (showChristmas) req.session.xmasDay = christmasPopupKey();
   const { posts } = models.queryPosts({ pageSize: 6 });
   const stats = models.statsSummary();
   const tags = models.allTags().slice(0, 10);

@@ -29,4 +29,9 @@ function christmasDayKey() {
   return `${get('year')}-${get('month').padStart(2, '0')}-${get('day').padStart(2, '0')}`;
 }
 
-module.exports = { isChristmasDay, christmasDayKey };
+/** 弹窗形态的当天标记；与旧版「整页跳转」标记区分，保证形态升级后进站能重新弹一次 */
+function christmasPopupKey() {
+  return christmasDayKey() + '-popup';
+}
+
+module.exports = { isChristmasDay, christmasDayKey, christmasPopupKey };

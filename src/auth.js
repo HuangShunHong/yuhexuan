@@ -119,7 +119,7 @@ function sessionMiddleware(req, res, next) {
       seen: req.session.seen.slice(-120),
       counted: Boolean(req.session.counted),
       unlocked,
-      xmasDay: String(req.session.xmasDay || '').slice(0, 16),
+      xmasDay: String(req.session.xmasDay || '').slice(0, 32),
       t: Date.now(),
     };
     const token = sign(payloadOut);
