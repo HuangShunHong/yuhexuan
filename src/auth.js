@@ -98,6 +98,8 @@ function sessionMiddleware(req, res, next) {
   if (!Array.isArray(data.seen)) data.seen = [];
   // 分享链接解锁标记：token -> 过期时间戳，随签名 Cookie 一起保存
   if (!data.unlocked || typeof data.unlocked !== 'object' || Array.isArray(data.unlocked)) data.unlocked = {};
+  // 开放日「已登录进站直达圣诞树」的当天首访标记，随签名 Cookie 一起保存
+  if (typeof data.xmasDay !== 'string') data.xmasDay = '';
 
   req.session = data;
 
@@ -117,6 +119,7 @@ function sessionMiddleware(req, res, next) {
       seen: req.session.seen.slice(-120),
       counted: Boolean(req.session.counted),
       unlocked,
+      xmasDay: String(req.session.xmasDay || '').slice(0, 16),
       t: Date.now(),
     };
     const token = sign(payloadOut);
